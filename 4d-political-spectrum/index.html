@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>四维政治光谱：二维截面与思想谱系分析仪</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* 自定义滚动条 (Light) */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* 节点平滑过渡动画 */
+        .thinker-node {
+            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+            cursor: pointer;
+        }
+        .thinker-node:hover .node-ring {
+            stroke-width: 3px;
+            filter: drop-shadow(0 2px 6px rgba(14, 165, 233, 0.45));
+        }
+        .thinker-node.selected .node-ring {
+            stroke: #0284c7;
+            stroke-width: 3.5px;
+            filter: drop-shadow(0 2px 10px rgba(2, 132, 199, 0.5));
+        }
+        /* 思想传承连线样式与动画 */
+        .lineage-path {
+            transition: d 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, stroke-width 0.2s ease;
+            cursor: pointer;
+        }
+        .lineage-path:hover {
+            stroke-width: 3.5px !important;
+            opacity: 1 !important;
+        }
+        /* 雷达图过渡 */
+        .radar-polygon {
+            transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        /* 清爽浅色点阵网格背景 */
+        .editorial-bg {
+            background-image: radial-gradient(rgba(100, 116, 139, 0.16) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col editorial-bg selection:bg-sky-200 selection:text-sky-900">
+
+    <!-- 顶部导航栏与状态指示 -->
+    <header class="border-b border-slate-200/90 bg-white/90 backdrop-blur-md sticky top-0 z-30 px-4 py-3 sm:px-6 shadow-xs">
+        <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-700 font-mono-code font-bold text-sm shadow-xs">
+                    4D
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">
+                            四维政治光谱：二维坐标截面分析仪
+                        </h1>
+                        <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-mono-code uppercase tracking-wider bg-sky-50 text-sky-700 border border-sky-200 rounded">
+                            4D POLITICAL TOPOLOGY · LIGHT
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500">
+                        通过高维正交投影观察硅谷新右翼、经典思想家与当代中国青年关注思潮的“聚散逻辑”
+                    </p>
+                </div>
+            </div>
+
+            <!-- 快捷预设切片按钮组 -->
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs text-slate-500 font-medium mr-1">经典分析切片：</span>
+                <button onclick="applyPreset('d1', 'd2')" id="preset-d1-d2" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
+                    1. 经济 vs 文化 (为何反Woke)
+                </button>
+                <button onclick="applyPreset('d3', 'd4')" id="preset-d3-d4" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-md border border-sky-300 bg-sky-50 text-sky-800 shadow-xs transition">
+                    2. 国家机器 vs 地缘 (合流核心)
+                </button>
+                <button onclick="applyPreset('d1', 'd3')" id="preset-d1-d3" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
+                    3. 经济 vs 国家安全 (利维坦切面)
+                </button>
+                <button onclick="applyPreset('d2', 'd4')" id="preset-d2-d4" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
+                    4. 文化 vs 文明观 (新保守镜像)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主体三栏布局 -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- 左侧控制面板：截面轴选择器 & 思想传承控制 (3列) -->
+        <aside class="lg:col-span-3 flex flex-col gap-4">
+            <!-- 坐标轴映射控制器 -->
+            <div class="bg-white border border-slate-200/90 rounded-xl p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
+                        二维投影截面设置
+                    </h2>
+                    <button onclick="swapAxes()" title="交换 X 轴与 Y 轴" class="text-xs px-2 py-1 rounded bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 flex items-center gap-1 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path></svg>
+                        轴向互换
+                    </button>
+                </div>
+
+                <!-- X 轴选择 -->
+                <div class="mb-3">
+                    <label class="block text-xs font-semibold text-sky-700 mb-1">水平横轴 (X-Axis)</label>
+                    <select id="x-axis-select" onchange="updateAxes()" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-sky-500 focus:bg-white">
+                        <option value="d1">维度一：经济与分配 (市场 ↔ 干预)</option>
+                        <option value="d2">维度二：文化与认识论 (反Woke ↔ 身份政治)</option>
+                        <option value="d3" selected>维度三：国家能力与安全 (放任 ↔ 强国家机器)</option>
+                        <option value="d4">维度四：地缘政治与文明观 (西方中心 ↔ 全球主义)</option>
+                    </select>
+                </div>
+
+                <!-- Y 轴选择 -->
+                <div class="mb-3">
+                    <label class="block text-xs font-semibold text-emerald-700 mb-1">垂直纵轴 (Y-Axis)</label>
+                    <select id="y-axis-select" onchange="updateAxes()" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-emerald-500 focus:bg-white">
+                        <option value="d1">维度一：经济与分配 (市场 ↔ 干预)</option>
+                        <option value="d2">维度二：文化与认识论 (反Woke ↔ 身份政治)</option>
+                        <option value="d3">维度三：国家能力与安全 (放任 ↔ 强国家机器)</option>
+                        <option value="d4" selected>维度四：地缘政治与文明观 (西方中心 ↔ 全球主义)</option>
+                    </select>
+                </div>
+
+                <!-- 当前切片洞察提示框 -->
+                <div id="slice-insight-box" class="mt-3 p-3 rounded-lg bg-sky-50/70 border border-sky-100 text-xs leading-relaxed text-slate-700">
+                    <!-- 动态填充当前截面的分析结论 -->
+                </div>
+            </div>
+
+            <!-- 思想继承与影响网络控制器 -->
+            <div class="bg-white border border-slate-200/90 rounded-xl p-4 shadow-sm flex-1 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        思想谱系与影响箭头
+                    </h2>
+                    <label class="inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="toggle-arrows" checked onchange="toggleArrowsVisibility()" class="sr-only peer">
+                        <div class="w-8 h-4 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-amber-500 relative"></div>
+                        <span class="ml-1.5 text-xs text-slate-600">显示</span>
+                    </label>
+                </div>
+
+                <!-- 图例说明 -->
+                <div class="grid grid-cols-1 gap-1.5 mb-3 text-[11px] bg-slate-50 p-2.5 rounded-lg border border-slate-200/70">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-0.5 bg-amber-600 inline-block relative"><span class="absolute right-0 -top-1 text-amber-600 text-[9px]">▶</span></span>
+                        <span class="text-slate-600">直接师承 / 政治与资本孵化</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-0.5 border-t-2 border-dashed border-rose-600 inline-block"></span>
+                        <span class="text-slate-600">隐秘思想源头 / 理念修正与批判</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-0.5 border-t-2 border-dotted border-cyan-600 inline-block"></span>
+                        <span class="text-slate-600">跨时代历史镜像 / 跨语境共鸣</span>
+                    </div>
+                </div>
+
+                <!-- 传承路径列表（可点击高亮） -->
+                <div class="text-[11px] text-slate-500 mb-1.5">点击或悬停下方路径查看传承机制：</div>
+                <div id="lineage-list" class="space-y-1.5 overflow-y-auto max-h-[290px] pr-1">
+                    <!-- JS 动态生成 -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- 中央核心二维坐标截面画布 (6列) -->
+        <section class="lg:col-span-6 flex flex-col">
+            <div class="bg-white border border-slate-200/90 rounded-xl p-3 sm:p-4 shadow-sm flex-1 flex flex-col relative">
+                <!-- 画布顶部图例栏 + 人物分组过滤 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2 border-b border-slate-200/80 text-xs">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="flex items-center gap-1.5 text-slate-600">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-600 inline-block"></span>核心焦点
+                        </span>
+                        <span class="flex items-center gap-1.5 text-slate-600">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></span>科技右翼/鹰派
+                        </span>
+                        <span class="flex items-center gap-1.5 text-slate-600">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-600 inline-block"></span>经典思想源头
+                        </span>
+                        <span class="flex items-center gap-1.5 text-slate-600">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>自由/进步派
+                        </span>
+                        <span class="flex items-center gap-1.5 text-slate-600">
+                            <span class="w-2.5 h-2.5 rounded-full bg-violet-600 inline-block"></span>中国青年热点
+                        </span>
+                    </div>
+
+                    <!-- 人物范围切换 -->
+                    <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200/80">
+                        <button onclick="setFilterGroup('all')" id="filter-all" class="filter-btn px-2 py-0.5 text-[11px] font-medium rounded-md bg-white text-slate-900 shadow-xs transition">
+                            全部 (18)
+                        </button>
+                        <button onclick="setFilterGroup('youth')" id="filter-youth" class="filter-btn px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition">
+                            青年热议 (11)
+                        </button>
+                        <button onclick="setFilterGroup('core')" id="filter-core" class="filter-btn px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition">
+                            原版核心 (9)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SVG 交互式笛卡尔坐标系容器 -->
+                <div id="canvas-wrapper" class="relative w-full flex-1 min-h-[480px] sm:min-h-[560px] bg-white rounded-lg border border-slate-200 overflow-hidden select-none">
+                    <svg id="coord-svg" class="w-full h-full" viewBox="0 0 800 640" preserveAspectRatio="xMidYMid meet">
+                        <defs>
+                            <!-- 箭头标记定义 (Light 高对比度色) -->
+                            <marker id="arrow-direct" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706" />
+                            </marker>
+                            <marker id="arrow-hidden" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e11d48" />
+                            </marker>
+                            <marker id="arrow-mirror" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0891b2" />
+                            </marker>
+                        </defs>
+
+                        <!-- 象限底色层 (Light 柔和学术配色) -->
+                        <g id="quadrant-backgrounds">
+                            <!-- 第一象限 (右上: X>0, Y>0) -->
+                            <rect x="400" y="50" width="340" height="270" fill="rgba(2, 132, 199, 0.035)" />
+                            <!-- 第二象限 (左上: X<0, Y>0) -->
+                            <rect x="60" y="50" width="340" height="270" fill="rgba(5, 150, 105, 0.035)" />
+                            <!-- 第三象限 (左下: X<0, Y<0) -->
+                            <rect x="60" y="320" width="340" height="270" fill="rgba(225, 29, 72, 0.035)" />
+                            <!-- 第四象限 (右下: X>0, Y<0) -->
+                            <rect x="400" y="320" width="340" height="270" fill="rgba(217, 119, 6, 0.045)" />
+                        </g>
+
+                        <!-- 网格线层 (JS动态生成) -->
+                        <g id="grid-lines" stroke="#e2e8f0" stroke-width="1"></g>
+
+                        <!-- 象限语义水印标签 -->
+                        <g id="quadrant-labels" class="text-[11px] font-medium fill-slate-400 pointer-events-none">
+                            <text id="q1-label" x="728" y="72" text-anchor="end">第一象限 (+X, +Y)</text>
+                            <text id="q2-label" x="72" y="72" text-anchor="start">第二象限 (-X, +Y)</text>
+                            <text id="q3-label" x="72" y="578" text-anchor="start">第三象限 (-X, -Y)</text>
+                            <text id="q4-label" x="728" y="578" text-anchor="end">第四象限 (+X, -Y)</text>
+                        </g>
+
+                        <!-- 主坐标轴线 -->
+                        <g id="main-axes">
+                            <!-- X 轴 -->
+                            <line x1="55" y1="320" x2="745" y2="320" stroke="#94a3b8" stroke-width="1.5" />
+                            <!-- Y 轴 -->
+                            <line x1="400" y1="45" x2="400" y2="595" stroke="#94a3b8" stroke-width="1.5" />
+                            <!-- 原点标记 -->
+                            <circle cx="400" cy="320" r="3" fill="#64748b" />
+                        </g>
+
+                        <!-- 坐标轴两端动态极性标签 -->
+                        <g id="axis-polarity-labels" class="font-semibold">
+                            <!-- Y 轴正向 (Top) -->
+                            <rect x="275" y="12" width="250" height="24" rx="6" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1" />
+                            <text id="y-pos-label" x="400" y="28" text-anchor="middle" fill="#047857" font-size="11.5">+100 全球主义 / 普遍主义</text>
+
+                            <!-- Y 轴负向 (Bottom) -->
+                            <rect x="275" y="604" width="250" height="24" rx="6" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1" />
+                            <text id="y-neg-label" x="400" y="620" text-anchor="middle" fill="#047857" font-size="11.5">-100 文明冲突论 / 西方中心</text>
+
+                            <!-- X 轴负向 (Left) -->
+                            <g transform="translate(26, 320) rotate(-90)">
+                                <rect x="-115" y="-12" width="230" height="22" rx="6" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1" />
+                                <text id="x-neg-label" x="0" y="3" text-anchor="middle" fill="#0369a1" font-size="11">-100 自由放任 / 隐私优先</text>
+                            </g>
+
+                            <!-- X 轴正向 (Right) -->
+                            <g transform="translate(774, 320) rotate(90)">
+                                <rect x="-115" y="-12" width="230" height="22" rx="6" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1" />
+                                <text id="x-pos-label" x="0" y="3" text-anchor="middle" fill="#0369a1" font-size="11">+100 强国家机器 / 国家安全</text>
+                            </g>
+                        </g>
+
+                        <!-- 思想传承有向箭头层 -->
+                        <g id="arrows-layer"></g>
+
+                        <!-- 思想家节点层 -->
+                        <g id="nodes-layer"></g>
+                    </svg>
+
+                    <!-- 悬浮提示框 (Tooltip for Arrows & Nodes) -->
+                    <div id="hover-tooltip" class="hidden absolute z-20 max-w-xs p-3 rounded-lg bg-white/95 border border-slate-200 shadow-lg pointer-events-none backdrop-blur-md text-xs">
+                        <div id="tooltip-title" class="font-bold text-amber-700 mb-1"></div>
+                        <div id="tooltip-desc" class="text-slate-600 leading-relaxed"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 右侧人物四维全息档案面板 (3列) -->
+        <aside class="lg:col-span-3 flex flex-col gap-4">
+            <div class="bg-white border border-slate-200/90 rounded-xl p-4 shadow-sm flex-1 flex flex-col">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
+                    <div>
+                        <span id="profile-tag" class="inline-block px-2 py-0.5 text-[10px] font-semibold rounded bg-sky-50 text-sky-700 border border-sky-200 mb-1">
+                            核心分析对象
+                        </span>
+                        <h2 id="profile-name" class="text-lg font-bold text-slate-900 leading-tight">亚历克斯·卡普</h2>
+                        <p id="profile-en" class="text-xs font-mono-code text-slate-500">Alex Karp · Palantir CEO</p>
+                    </div>
+                    <div id="profile-avatar" class="w-11 h-11 rounded-full bg-sky-50 border-2 border-sky-600 flex items-center justify-center text-sky-700 font-bold text-sm shrink-0">
+                        AK
+                    </div>
+                </div>
+
+                <!-- 四维雷达图 (SVG) -->
+                <div class="bg-slate-50 border border-slate-200/80 rounded-lg p-2 mb-3 flex flex-col items-center">
+                    <div class="text-[11px] text-slate-500 w-full flex justify-between px-1 mb-1">
+                        <span>四维全息投影雷达</span>
+                        <span class="font-mono-code text-[10px] text-slate-400">虚线=卡普基准</span>
+                    </div>
+                    <svg id="radar-svg" viewBox="-16 0 272 200" class="w-full max-w-[240px] h-auto">
+                        <!-- 背景菱形网格 -->
+                        <polygon points="120,25 205,100 120,175 35,100" fill="none" stroke="#e2e8f0" stroke-width="1" />
+                        <polygon points="120,50 176.6,100 120,150 63.3,100" fill="none" stroke="#e2e8f0" stroke-width="1" />
+                        <polygon points="120,75 148.3,100 120,125 91.6,100" fill="none" stroke="#e2e8f0" stroke-width="1" />
+                        <!-- 十字轴 -->
+                        <line x1="120" y1="25" x2="120" y2="175" stroke="#cbd5e1" stroke-width="1" />
+                        <line x1="35" y1="100" x2="205" y2="100" stroke="#cbd5e1" stroke-width="1" />
+                        <!-- 卡普基准参考虚线轮廓 -->
+                        <polygon id="karp-ref-polygon" fill="rgba(2, 132, 199, 0.06)" stroke="#0284c7" stroke-width="1.2" stroke-dasharray="3,3" />
+                        <!-- 当前选中人物轮廓 -->
+                        <polygon id="active-radar-polygon" class="radar-polygon" fill="rgba(225, 29, 72, 0.18)" stroke="#e11d48" stroke-width="2" />
+                        <!-- 四个顶点标签 -->
+                        <text x="120" y="15" text-anchor="middle" fill="#475569" font-size="10" font-weight="500">D1 经济干预</text>
+                        <text x="210" y="103" text-anchor="start" fill="#475569" font-size="10" font-weight="500">D2 身份</text>
+                        <text x="120" y="191" text-anchor="middle" fill="#475569" font-size="10" font-weight="500">D3 强国家</text>
+                        <text x="30" y="103" text-anchor="end" fill="#475569" font-size="10" font-weight="500">D4 全球</text>
+                    </svg>
+                </div>
+
+                <!-- 四个维度的精确数值条 -->
+                <div id="dimension-bars" class="space-y-2.5 mb-3">
+                    <!-- JS 动态渲染 -->
+                </div>
+
+                <!-- 人物思想定位与矛盾解析 -->
+                <div class="mt-auto pt-3 border-t border-slate-200/80">
+                    <h3 class="text-xs font-bold text-slate-800 mb-1">政治坐标定位解析：</h3>
+                    <p id="profile-bio" class="text-xs text-slate-600 leading-relaxed">
+                        <!-- JS 动态填充 -->
+                    </p>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. 四维政治坐标系元数据定义
+        // ==========================================
+        const DIMENSIONS = {
+            d1: {
+                id: 'd1',
+                shortName: '维度一：经济与分配',
+                negLabel: '-100 市场原教旨主义',
+                posLabel: '+100 国家干预与再分配',
+                negShort: '自由市场',
+                posShort: '经济干预/福利'
+            },
+            d2: {
+                id: 'd2',
+                shortName: '维度二：文化与认识论',
+                negLabel: '-100 传统 / 反觉醒主义',
+                posLabel: '+100 后现代身份政治',
+                negShort: '反Woke/传统',
+                posShort: '身份政治/Woke'
+            },
+            d3: {
+                id: 'd3',
+                shortName: '维度三：国家能力与安全',
+                negLabel: '-100 自由放任 / 个人隐私',
+                posLabel: '+100 强国家机器 / 安全',
+                negShort: '限制公权/隐私',
+                posShort: '强国家/利维坦'
+            },
+            d4: {
+                id: 'd4',
+                shortName: '维度四：地缘政治与文明观',
+                negLabel: '-100 文明冲突 / 西方中心',
+                posLabel: '+100 全球主义 / 普遍主义',
+                negShort: '西方中心/鹰派',
+                posShort: '全球主义/多边'
+            }
+        };
+
+        // 预设切片深度洞察库
+        const SLICE_INSIGHTS = {
+            'd1-d2': '【经济 vs 文化切片】在此切面上，卡普（+35, -75）与蒂尔（-70, -85）在经济轴上分处两侧，却共同落入底部“反Woke”区；同时可清晰看到齐泽克、韩炳哲、桑德尔等“批判资本主义但警惕后现代身份政治”的当代思想家与硅谷进步派、福柯的分水岭。',
+            'd3-d4': '【合流核心切片：国家安全 vs 地缘文明观】理解“卡普-蒂尔-万斯合流”的终极密钥：右下象限（强国家机器 + 西方中心）高度聚集着卡普、蒂尔、万斯与施密特；而左上象限（限制公权 + 普遍主义/跨国视角）则聚集着福柯、秦晖、项飙、韩炳哲与罗尔斯，形成极致张力。',
+            'd1-d3': '【霍布斯与利维坦切片：经济 vs 国家能力】右上部代表“强国家干预”，左侧代表“警惕公权与监控”——福柯、韩炳哲、项飙、罗尔斯都处在“关注经济公平但警惕国家/系统规训”的左上区，而哈耶克与秦晖则分别从自由市场与共同底线出发牢牢锚定在左侧限权区。',
+            'd2-d4': '【历史镜像切片：文化 vs 文明观】在左下象限（反激进左翼文化 + 文明冲突鹰派），克里斯托尔与卡普几乎重叠；而顶部（普遍主义/全球视角）上，马克思、齐泽克、皮凯蒂、项飙与哈贝马斯从不同理论路径共同反对狭隘的文明对抗叙事。'
+        };
+
+        // ==========================================
+        // 2. 思想家与政治人物节点数据库 (18位)
+        // ==========================================
+        const THINKERS = [
+            // --- 原版核心 9 位 ---
+            {
+                id: 'karp',
+                name: '亚历克斯·卡普',
+                shortName: '卡普',
+                enName: 'Alex Karp · Palantir CEO',
+                initials: 'AK',
+                category: 'focus',
+                group: 'core',
+                color: '#0284c7', // sky-600
+                coords: { d1: 35, d2: -75, d3: 90, d4: -85 },
+                bio: '师从哈贝马斯的法兰克福学派博士，保留了经济再分配的“老派社民”底色（D1: +35）。但在文化反Woke（D2: -75）、强国家安全机器（D3: +90）与西方文明防御（D4: -85）三个维度上极度强硬，从而在实战中与硅谷新右翼深度合流。'
+            },
+            {
+                id: 'thiel',
+                name: '彼得·蒂尔',
+                shortName: '蒂尔',
+                enName: 'Peter Thiel · Palantir 董事长',
+                initials: 'PT',
+                category: 'right',
+                group: 'core',
+                color: '#e11d48', // rose-600
+                coords: { d1: -70, d2: -85, d3: 65, d4: -80 },
+                bio: '硅谷“科技右翼”教父。早期信奉哈耶克式自由意志主义（D1: -70），但受卡尔·施密特影响，转向国家安全至上与技术民族主义（D3: +65, D4: -80），成为连接硅谷资本与MAGA新右翼的核心枢纽。'
+            },
+            {
+                id: 'vance',
+                name: 'J.D. 万斯',
+                shortName: '万斯',
+                enName: 'J.D. Vance · 美国副总统',
+                initials: 'JV',
+                category: 'right',
+                group: 'core',
+                color: '#f43f5e', // rose-500
+                coords: { d1: 25, d2: -90, d3: 75, d4: -90 },
+                bio: '彼得·蒂尔一手孵化的新右翼政治代表。抛弃里根时代的纯自由市场教条，主张经济民粹干预与产业保护（D1: +25），在文化保守、边境管控与“美国优先”上与卡普形成惊人的跨界共识。'
+            },
+            {
+                id: 'schmitt',
+                name: '卡尔·施密特',
+                shortName: '施密特',
+                enName: 'Carl Schmitt · 德国政治法学家',
+                initials: 'CS',
+                category: 'source',
+                group: 'core',
+                color: '#d97706', // amber-600
+                coords: { d1: 30, d2: -80, d3: 95, d4: -90 },
+                bio: '20世纪最具争议的德国法学家，蒂尔与卡普思想深处的“隐秘源头”。其“政治的本质是划分敌我”、“主权者即决定例外状态者”以及地缘“大空间”理论，在当代中文思想界与欧陆政治哲学讨论中同样极受关注。'
+            },
+            {
+                id: 'kristol',
+                name: '欧文·克里斯托尔',
+                shortName: '克里斯托尔',
+                enName: 'Irving Kristol · 新保守主义之父',
+                initials: 'IK',
+                category: 'source',
+                group: 'core',
+                color: '#b45309', // amber-700
+                coords: { d1: 15, d2: -75, d3: 80, d4: -80 },
+                bio: '卡普最精准的“历史镜像”。年轻时为托洛茨基主义左翼，支持适度福利国家（D1: +15），但因厌恶60年代大学激进文化（D2: -75）及主张强硬冷战外交（D4: -80），最终率领一批左翼知识分子倒向里根右翼。'
+            },
+            {
+                id: 'habermas',
+                name: '尤尔根·哈贝马斯',
+                shortName: '哈贝马斯',
+                enName: 'Jürgen Habermas · 卡普博士导师',
+                initials: 'JH',
+                category: 'left',
+                group: 'both',
+                color: '#059669', // emerald-600
+                coords: { d1: 65, d2: 40, d3: 10, d4: 85 },
+                bio: '法兰克福学派第二代领袖，卡普的博士论文导师。主张欧洲社会民主主义（D1: +65）、公共领域与交往理性及世界主义“后民族结构”（D4: +85）。卡普继承了其经济关怀，却在地缘政治上彻底背离了导师的世界主义。'
+            },
+            {
+                id: 'hayek',
+                name: '弗里德里希·哈耶克',
+                shortName: '哈耶克',
+                enName: 'Friedrich Hayek · 古典自由主义',
+                initials: 'FH',
+                category: 'source',
+                group: 'both',
+                color: '#9333ea', // purple-600
+                coords: { d1: -95, d2: -30, d3: -85, d4: 40 },
+                bio: '奥地利学派大师，《通往奴役之路》作者。代表纯粹自由市场（D1: -95）与警惕国家极权奴役（D3: -85）。既是早期蒂尔与马斯克的思想起点，也是中文自由主义讨论中最具代表性的坐标锚点。'
+            },
+            {
+                id: 'woke_left',
+                name: '当代硅谷进步派',
+                shortName: '硅谷进步派',
+                enName: 'Silicon Valley Progressive Left',
+                initials: 'SV',
+                category: 'left',
+                group: 'core',
+                color: '#10b981', // emerald-500
+                coords: { d1: 45, d2: 90, d3: 20, d4: 72 },
+                bio: '代表当代硅谷主流自由派与大学进步主义。在经济上支持再分配（D1: +45），但在文化上高度聚焦身份政治与多元平权（D2: +90），在国防军事合作上持和平主义/怀疑态度（如抵制五角大楼 Maven 计划）。'
+            },
+            {
+                id: 'musk',
+                name: '埃隆·马斯克',
+                shortName: '马斯克',
+                enName: 'Elon Musk · Tesla / SpaceX',
+                initials: 'EM',
+                category: 'right',
+                group: 'core',
+                color: '#ea580c', // orange-600
+                coords: { d1: -65, d2: -90, d3: 30, d4: -50 },
+                bio: '“PayPal黑帮”另一核心人物。在反击觉醒文化（D2: -90）上与卡普、蒂尔高度一致，但经济上更偏向放松监管的自由市场（D1: -65），且在地缘政治上比卡普更具交易主义色彩（D4: -50）。'
+            },
+
+            // --- 中国青年高度关注的 9 位扩展思想家 ---
+            {
+                id: 'marx',
+                name: '卡尔·马克思',
+                shortName: '马克思',
+                enName: 'Karl Marx · 政治经济学批判',
+                initials: 'KM',
+                category: 'source',
+                group: 'youth',
+                color: '#dc2626', // red-600
+                coords: { d1: 95, d2: -10, d3: 45, d4: 75 },
+                bio: '中国青年讨论劳动异化、阶级分析与资本主义危机的核心原点。主张彻底超越私有制与市场盲目性（D1: +95），强调阶级结构优先于纯文化身份议题（D2: -10），并以“全世界无产者联合”的国际主义视野反对狭隘民族主义（D4: +75）。'
+            },
+            {
+                id: 'foucault',
+                name: '米歇尔·福柯',
+                shortName: '福柯',
+                enName: 'Michel Foucault · 规训与生命政治',
+                initials: 'MF',
+                category: 'youth',
+                group: 'youth',
+                color: '#7c3aed', // violet-600
+                coords: { d1: 35, d2: 88, d3: -76, d4: 54 },
+                bio: '“全景敞视监狱”“规训权力”“生命政治”提出者，中国青年分析制度规训、身体政治与话语权力的必读思想家。对国家机器与微观监控保持高度警惕（D3: -85），同时也是后现代解构与当代身份政治的重要理论源头（D2: +88）。'
+            },
+            {
+                id: 'zizek',
+                name: '斯拉沃热·齐泽克',
+                shortName: '齐泽克',
+                enName: 'Slavoj Žižek · 当代激进左翼',
+                initials: 'SZ',
+                category: 'youth',
+                group: 'youth',
+                color: '#db2777', // pink-600
+                coords: { d1: 85, d2: -45, d3: 40, d4: 55 },
+                bio: '在B站与中文互联网极受欢迎的斯洛文尼亚哲学家。将拉康精神分析与马克思主义结合，在经济上坚定反资本主义（D1: +85），但在文化上尖锐嘲讽西方白左“政治正确/Woke”掩盖真实阶级矛盾（D2: -45），形成极具张力的坐标位置。'
+            },
+            {
+                id: 'han',
+                name: '韩炳哲',
+                shortName: '韩炳哲',
+                enName: 'Byung-Chul Han · 《倦怠社会》',
+                initials: 'BH',
+                category: 'youth',
+                group: 'youth',
+                color: '#0d9488', // teal-600
+                coords: { d1: 55, d2: -25, d3: -65, d4: 35 },
+                bio: '德籍韩裔哲学家，《倦怠社会》《功绩社会》《精神政治学》作者，当下中国青年最有共鸣的文化诊断者。指出当代人已从福柯式的外部规训进入“自我剥削”，批判新自由主义绩效逻辑（D1: +55）与数字监控（D3: -65），同时反思消费化与浅层身份叙事（D2: -25）。'
+            },
+            {
+                id: 'sandel',
+                name: '迈克尔·桑德尔',
+                shortName: '桑德尔',
+                enName: 'Michael Sandel · 社群主义/反优绩主义',
+                initials: 'MS',
+                category: 'youth',
+                group: 'youth',
+                color: '#2563eb', // blue-600
+                coords: { d1: 60, d2: -20, d3: 20, d4: 15 },
+                bio: '哈佛大学教授，《公正》《傲慢的精英》作者，中国青年讨论“优绩主义”“学历内卷”与社会尊严的高频参照。反对市场逻辑侵蚀公共生活（D1: +60），同时批判精英自由派的傲慢与身份割裂，主张重建共同体与劳动尊严（D2: -20）。'
+            },
+            {
+                id: 'rawls',
+                name: '约翰·罗尔斯',
+                shortName: '罗尔斯',
+                enName: 'John Rawls · 《正义论》',
+                initials: 'JR',
+                category: 'source',
+                group: 'youth',
+                color: '#15803d', // green-700
+                coords: { d1: 58, d2: 25, d3: -35, d4: 55 },
+                bio: '20世纪最具影响力的政治哲学家，以“无知之幕”与“差异原则”奠定现代平等自由主义基石：在经济上要求社会安排必须有利于最不利者（D1: +58），同时坚持基本自由优先与宪法限权（D3: -35），与哈耶克构成经典对照。'
+            },
+            {
+                id: 'xiangbiao',
+                name: '项飙',
+                shortName: '项飙',
+                enName: 'Xiang Biao · 牛津人类学家',
+                initials: 'XB',
+                category: 'youth',
+                group: 'youth',
+                color: '#0891b2', // cyan-600
+                coords: { d1: 50, d2: 10, d3: -55, d4: 65 },
+                bio: '“附近”“悬浮”“内卷”等概念的倡导者，中国青年最熟悉的当代社科学者之一。长期田野研究跨国劳工与底层流动（D4: +65, D1: +50），高度警惕庞大系统与工具理性对“附近”真实生活世界的吞噬（D3: -55）。'
+            },
+            {
+                id: 'qinhui',
+                name: '秦晖',
+                shortName: '秦晖',
+                enName: 'Qin Hui · “共同底线”理论',
+                initials: 'QH',
+                category: 'youth',
+                group: 'youth',
+                color: '#4f46e5', // indigo-600
+                coords: { d1: -20, d2: -15, d3: -90, d4: 60 },
+                bio: '著名历史学者，“共同底线”“低人权优势”“尺蠖效应”提出者。核心坐标锚定在强力限制公权力、保障基本公民权利（D3: -90）；主张在确立限权底线前不应照搬西方经济左右之争（D1: -20），并反对文化决定论、强调现代文明的普世底线（D4: +60）。'
+            },
+            {
+                id: 'piketty',
+                name: '托马斯·皮凯蒂',
+                shortName: '皮凯蒂',
+                enName: 'Thomas Piketty · 《21世纪资本论》',
+                initials: 'TP',
+                category: 'youth',
+                group: 'youth',
+                color: '#16a34a', // green-600
+                coords: { d1: 88, d2: 35, d3: 30, d4: 70 },
+                bio: '以历史大数据提出“资本回报率大于经济增长率（r > g）”公式，成为中国青年讨论阶级固化、贫富分化与分配改革的核心经济学参照。主张全球累进资本税、遗产税与“参与式社会主义”（D1: +88, D4: +70）。'
+            }
+        ];
+
+        // ==========================================
+        // 3. 思想继承与影响路径数据库 (13条)
+        // ==========================================
+        const LINEAGES = [
+            {
+                id: 'habermas-karp',
+                from: 'habermas',
+                to: 'karp',
+                type: 'hidden',
+                label: '哈贝马斯 → 卡普 (师承与地缘决裂)',
+                desc: '【传承与决裂】卡普在法兰克福大学师从哈贝马斯，继承了对社会撕裂与经济分配的批判视角；但在地缘政治上，卡普抛弃了导师的“世界主义”，转向卡尔·施密特式的文明对抗。'
+            },
+            {
+                id: 'schmitt-karp',
+                from: 'schmitt',
+                to: 'karp',
+                type: 'hidden',
+                label: '施密特 → 卡普 (敌我划分与例外状态)',
+                desc: '【隐秘思想源头】卡普在德国求学期间深谙施密特政治哲学。Palantir 强调在危机与战争的“例外状态”下，主权国家必须拥有压倒性的情报与科技决断力。'
+            },
+            {
+                id: 'schmitt-thiel',
+                from: 'schmitt',
+                to: 'thiel',
+                type: 'hidden',
+                label: '施密特 → 蒂尔 (主权神学与反自由主义)',
+                desc: '【隐秘思想源头】蒂尔多次公开引用施密特，认为自由主义程序无法解决生存危机，西方需要强有力的主权决断与技术垄断来对抗外部威胁。'
+            },
+            {
+                id: 'kristol-karp',
+                from: 'kristol',
+                to: 'karp',
+                type: 'mirror',
+                label: '克里斯托尔 → 卡普 (新保守主义历史镜像)',
+                desc: '【跨时代镜像】克里斯托尔从左翼社民出发，因反击60年代激进文化与主张强硬国防而创立“新保守主义”；卡普在21世纪重演了完全相同的思想迁徙路径。'
+            },
+            {
+                id: 'thiel-karp',
+                from: 'thiel',
+                to: 'karp',
+                type: 'mirror',
+                label: '蒂尔 ↔ 卡普 (同窗共创 Palantir)',
+                desc: '【战略合流】斯坦福法学院同窗。尽管经济分配理念一右一左，但两人在“反Woke文化”与“捍卫西方军事科技霸权”上高度共鸣，共同打造了国家安全数据底座。'
+            },
+            {
+                id: 'thiel-vance',
+                from: 'thiel',
+                to: 'vance',
+                type: 'direct',
+                label: '蒂尔 → 万斯 (思想教父与1500万政治孵化)',
+                desc: '【直接政治传承】2011年蒂尔在耶鲁的演讲改变了万斯的人生轨迹；随后蒂尔将其招入风投基金，并斥资1500万美元助其当选参议员直至成为美国副总统。'
+            },
+            {
+                id: 'hayek-thiel',
+                from: 'hayek',
+                to: 'thiel',
+                type: 'hidden',
+                label: '哈耶克 → 蒂尔 (自由意志底色与安全修正)',
+                desc: '【早期影响与修正】蒂尔早年是坚定的哈耶克信徒，反对政府干预经济；但2001年“9·11事件”后，蒂尔认为自由市场不足以保卫西方，转而拥抱强国家安全机器。'
+            },
+            // --- 新增青年关注思想谱系连线 ---
+            {
+                id: 'foucault-han',
+                from: 'foucault',
+                to: 'han',
+                type: 'hidden',
+                label: '福柯 → 韩炳哲 (从规训社会到功绩社会)',
+                desc: '【批判性推进】韩炳哲指出福柯的“规训社会”已不足以解释当代青年困境：新自由主义不再主要靠外部禁令压迫人，而是用“肯定性/你可以”诱使个体进行自我剥削，陷入倦怠。'
+            },
+            {
+                id: 'foucault-woke',
+                from: 'foucault',
+                to: 'woke_left',
+                type: 'hidden',
+                label: '福柯 → 硅谷进步派 (话语解构与身份政治)',
+                desc: '【理论流变】福柯对知识/权力、性别与边缘群体话语的解构，被美国大学与当代进步派广泛吸收，演变为强调身份认同与多元平权的当代 Woke 文化框架。'
+            },
+            {
+                id: 'marx-zizek',
+                from: 'marx',
+                to: 'zizek',
+                type: 'hidden',
+                label: '马克思 → 齐泽克 (意识形态批判与反白左)',
+                desc: '【当代左翼重塑】齐泽克回归马克思的阶级与资本主义批判，同时借拉康精神分析指出：当代资本乐于收编文化多元与身份政治，以此消解真正触及分配结构的激进变革。'
+            },
+            {
+                id: 'rawls-sandel',
+                from: 'rawls',
+                to: 'sandel',
+                type: 'hidden',
+                label: '罗尔斯 → 桑德尔 (正义论与优绩主义反思)',
+                desc: '【社群主义批判】桑德尔从批判罗尔斯的“无羁绊自我”出发，进而剖析现代精英自由主义的“优绩主义傲慢”——赢家自以为全靠努力、输家被迫自我羞辱，最终撕裂社会共同体。'
+            },
+            {
+                id: 'marx-piketty',
+                from: 'marx',
+                to: 'piketty',
+                type: 'mirror',
+                label: '马克思 ↔ 皮凯蒂 (百年资本积累的实证回响)',
+                desc: '【跨时代回响】皮凯蒂虽非正统马克思主义者，但其以两百年税史数据得出的 r > g（资本回报率高于经济增长率）规律，在实证层面重新唤醒了当代青年对资本集中与分配正义的关注。'
+            },
+            {
+                id: 'hayek-qinhui',
+                from: 'hayek',
+                to: 'qinhui',
+                type: 'mirror',
+                label: '哈耶克 ↔ 秦晖 (限权底线与共同底线)',
+                desc: '【跨语境共鸣】秦晖高度认可哈耶克对公权力扩张的警惕，但同时结合中国历史语境提出“共同底线”：在权责不对等的环境下，自由派与社民派应先联合守住限权与基本人权底线。'
+            }
+        ];
+
+        // 全局状态
+        let currentXAxis = 'd3';
+        let currentYAxis = 'd4';
+        let selectedThinkerId = 'karp';
+        let showArrows = true;
+        let currentFilterGroup = 'all'; // 'all' | 'youth' | 'core'
+
+        // SVG 绘图区域参数
+        const SVG_CONFIG = {
+            centerX: 400,
+            centerY: 320,
+            scaleX: 3.3, // 100 单位对应 330px (范围 70 ~ 730)
+            scaleY: 2.6  // 100 单位对应 260px (范围 60 ~ 580)
+        };
+
+        function isThinkerVisible(t) {
+            if (currentFilterGroup === 'all') return true;
+            if (currentFilterGroup === 'core') return t.group === 'core' || t.group === 'both';
+            if (currentFilterGroup === 'youth') return t.group === 'youth' || t.group === 'both';
+            return true;
+        }
+
+        // ==========================================
+        // 4. 初始化与渲染逻辑
+        // ==========================================
+        function init() {
+            drawGridLines();
+            renderLineageList();
+            renderNodesAndArrows();
+            selectThinker('karp');
+            updateAxisLabels();
+            updateSliceInsight();
+        }
+
+        // 绘制笛卡尔背景网格线
+        function drawGridLines() {
+            const gridGroup = document.getElementById('grid-lines');
+            let html = '';
+            for (let v = -80; v <= 80; v += 20) {
+                if (v === 0) continue;
+                const x = SVG_CONFIG.centerX + v * SVG_CONFIG.scaleX;
+                html += `<line x1="${x}" y1="50" x2="${x}" y2="590" stroke-dasharray="${v % 40 === 0 ? 'none' : '2,4'}" stroke-opacity="${v % 40 === 0 ? '0.9' : '0.55'}" />`;
+            }
+            for (let v = -80; v <= 80; v += 20) {
+                if (v === 0) continue;
+                const y = SVG_CONFIG.centerY - v * SVG_CONFIG.scaleY;
+                html += `<line x1="60" y1="${y}" x2="740" y2="${y}" stroke-dasharray="${v % 40 === 0 ? 'none' : '2,4'}" stroke-opacity="${v % 40 === 0 ? '0.9' : '0.55'}" />`;
+            }
+            gridGroup.innerHTML = html;
+        }
+
+        // 将逻辑坐标 [-100, 100] 转换为 SVG 像素坐标
+        function getPixelCoords(thinker) {
+            const valX = thinker.coords[currentXAxis];
+            const valY = thinker.coords[currentYAxis];
+            return {
+                x: SVG_CONFIG.centerX + valX * SVG_CONFIG.scaleX,
+                y: SVG_CONFIG.centerY - valY * SVG_CONFIG.scaleY
+            };
+        }
+
+        // 渲染或更新节点与贝塞尔箭头
+        function renderNodesAndArrows() {
+            const nodesLayer = document.getElementById('nodes-layer');
+            const arrowsLayer = document.getElementById('arrows-layer');
+
+            // 1. 首次创建节点 DOM
+            if (nodesLayer.children.length === 0) {
+                THINKERS.forEach(t => {
+                    const pos = getPixelCoords(t);
+                    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                    g.setAttribute('id', `node-${t.id}`);
+                    g.setAttribute('class', 'thinker-node');
+                    g.setAttribute('transform', `translate(${pos.x}, ${pos.y})`);
+                    g.onclick = () => selectThinker(t.id);
+                    g.addEventListener('mouseenter', () => {
+                        nodesLayer.appendChild(g); // 悬停置顶，避免密集区遮挡
+                    });
+
+                    // 节点外光环 (Light: 白底+彩色边框)
+                    const outerRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    outerRing.setAttribute('r', t.id === 'karp' ? '17' : '14');
+                    outerRing.setAttribute('fill', '#ffffff');
+                    outerRing.setAttribute('stroke', t.color);
+                    outerRing.setAttribute('stroke-width', t.id === 'karp' ? '2.8' : '2.2');
+                    outerRing.setAttribute('class', 'node-ring');
+
+                    // 节点内部柔色圆
+                    const innerCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    innerCircle.setAttribute('r', t.id === 'karp' ? '12' : '9.5');
+                    innerCircle.setAttribute('fill', t.color);
+                    innerCircle.setAttribute('fill-opacity', '0.16');
+
+                    // 节点英文缩写
+                    const initialsText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    initialsText.setAttribute('y', '3.5');
+                    initialsText.setAttribute('text-anchor', 'middle');
+                    initialsText.setAttribute('fill', t.color);
+                    initialsText.setAttribute('font-size', '9');
+                    initialsText.setAttribute('font-weight', '700');
+                    initialsText.setAttribute('class', 'font-mono-code pointer-events-none');
+                    initialsText.textContent = t.initials;
+
+                    // 节点名称背景胶囊 (根据字数自适应宽度)
+                    const labelWidth = Math.max(46, t.shortName.length * 13 + 14);
+                    const labelBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                    labelBg.setAttribute('x', (-labelWidth / 2).toString());
+                    labelBg.setAttribute('y', '17');
+                    labelBg.setAttribute('width', labelWidth.toString());
+                    labelBg.setAttribute('height', '17');
+                    labelBg.setAttribute('rx', '4');
+                    labelBg.setAttribute('fill', 'rgba(255, 255, 255, 0.93)');
+                    labelBg.setAttribute('stroke', t.id === 'karp' ? '#7dd3fc' : '#cbd5e1');
+                    labelBg.setAttribute('stroke-width', '0.9');
+
+                    const nameText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    nameText.setAttribute('y', '29');
+                    nameText.setAttribute('text-anchor', 'middle');
+                    nameText.setAttribute('fill', t.id === 'karp' ? '#0369a1' : '#1e293b');
+                    nameText.setAttribute('font-size', '10.5');
+                    nameText.setAttribute('font-weight', t.id === 'karp' ? '700' : '600');
+                    nameText.setAttribute('class', 'pointer-events-none');
+                    nameText.textContent = t.shortName;
+
+                    g.appendChild(outerRing);
+                    g.appendChild(innerCircle);
+                    g.appendChild(initialsText);
+                    g.appendChild(labelBg);
+                    g.appendChild(nameText);
+                    nodesLayer.appendChild(g);
+                });
+            }
+
+            // 更新节点位置与可见性
+            THINKERS.forEach(t => {
+                const pos = getPixelCoords(t);
+                const g = document.getElementById(`node-${t.id}`);
+                if (g) {
+                    g.setAttribute('transform', `translate(${pos.x}, ${pos.y})`);
+                    const visible = isThinkerVisible(t);
+                    g.style.opacity = visible ? '1' : '0.08';
+                    g.style.pointerEvents = visible ? 'auto' : 'none';
+                }
+            });
+
+            // 2. 首次创建贝塞尔箭头
+            if (arrowsLayer.children.length === 0) {
+                LINEAGES.forEach((lin) => {
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    path.setAttribute('id', `arrow-${lin.id}`);
+                    path.setAttribute('fill', 'none');
+                    path.setAttribute('class', 'lineage-path');
+
+                    if (lin.type === 'direct') {
+                        path.setAttribute('stroke', '#d97706');
+                        path.setAttribute('stroke-width', '2');
+                        path.setAttribute('marker-end', 'url(#arrow-direct)');
+                    } else if (lin.type === 'hidden') {
+                        path.setAttribute('stroke', '#e11d48');
+                        path.setAttribute('stroke-width', '1.7');
+                        path.setAttribute('stroke-dasharray', '5,4');
+                        path.setAttribute('marker-end', 'url(#arrow-hidden)');
+                    } else {
+                        path.setAttribute('stroke', '#0891b2');
+                        path.setAttribute('stroke-width', '1.7');
+                        path.setAttribute('stroke-dasharray', '2,3');
+                        path.setAttribute('marker-end', 'url(#arrow-mirror)');
+                    }
+                    path.setAttribute('opacity', '0.62');
+
+                    path.addEventListener('mouseenter', (e) => showTooltip(e, lin));
+                    path.addEventListener('mousemove', (e) => moveTooltip(e));
+                    path.addEventListener('mouseleave', () => hideTooltip());
+                    path.addEventListener('click', () => highlightLineage(lin.id, true));
+
+                    arrowsLayer.appendChild(path);
+                });
+            }
+
+            // 更新每条路径坐标与可见性
+            LINEAGES.forEach((lin, idx) => {
+                const fromT = THINKERS.find(t => t.id === lin.from);
+                const toT = THINKERS.find(t => t.id === lin.to);
+                const p1 = getPixelCoords(fromT);
+                const p2 = getPixelCoords(toT);
+
+                const dx = p2.x - p1.x;
+                const dy = p2.y - p1.y;
+                const dist = Math.hypot(dx, dy) || 1;
+
+                const padEnd = 17;
+                const padStart = 15;
+                const startX = p1.x + (dx / dist) * padStart;
+                const startY = p1.y + (dy / dist) * padStart;
+                const endX = p2.x - (dx / dist) * padEnd;
+                const endY = p2.y - (dy / dist) * padEnd;
+
+                const curvature = (idx % 2 === 0 ? 1 : -1) * Math.min(34, dist * 0.16);
+                const midX = (startX + endX) / 2 - (dy / dist) * curvature;
+                const midY = (startY + endY) / 2 + (dx / dist) * curvature;
+
+                const d = `M ${startX.toFixed(1)} ${startY.toFixed(1)} Q ${midX.toFixed(1)} ${midY.toFixed(1)} ${endX.toFixed(1)} ${endY.toFixed(1)}`;
+                const pathEl = document.getElementById(`arrow-${lin.id}`);
+                if (pathEl) {
+                    pathEl.setAttribute('d', d);
+                    const bothVisible = isThinkerVisible(fromT) && isThinkerVisible(toT);
+                    pathEl.style.display = bothVisible ? 'block' : 'none';
+                }
+            });
+        }
+
+        // ==========================================
+        // 5. 坐标轴切换、预设切片与人物过滤功能
+        // ==========================================
+        function setFilterGroup(group) {
+            currentFilterGroup = group;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = 'filter-btn px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition';
+            });
+            const activeBtn = document.getElementById(`filter-${group}`);
+            if (activeBtn) {
+                activeBtn.className = 'filter-btn px-2 py-0.5 text-[11px] font-medium rounded-md bg-white text-slate-900 shadow-xs transition';
+            }
+            renderNodesAndArrows();
+            renderLineageList();
+        }
+
+        function updateAxes() {
+            const xSel = document.getElementById('x-axis-select');
+            const ySel = document.getElementById('y-axis-select');
+
+            if (xSel.value === ySel.value) {
+                const allKeys = ['d1', 'd2', 'd3', 'd4'];
+                const fallback = allKeys.find(k => k !== xSel.value);
+                ySel.value = fallback;
+            }
+
+            currentXAxis = xSel.value;
+            currentYAxis = ySel.value;
+
+            updateAxisLabels();
+            renderNodesAndArrows();
+            updateSliceInsight();
+            updatePresetButtonStates();
+        }
+
+        function swapAxes() {
+            const xSel = document.getElementById('x-axis-select');
+            const ySel = document.getElementById('y-axis-select');
+            const temp = xSel.value;
+            xSel.value = ySel.value;
+            ySel.value = temp;
+            updateAxes();
+        }
+
+        function applyPreset(xDim, yDim) {
+            document.getElementById('x-axis-select').value = xDim;
+            document.getElementById('y-axis-select').value = yDim;
+            updateAxes();
+        }
+
+        function updatePresetButtonStates() {
+            const buttons = document.querySelectorAll('.preset-btn');
+            buttons.forEach(btn => {
+                btn.className = 'preset-btn px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition';
+            });
+            const activeId = `preset-${currentXAxis}-${currentYAxis}`;
+            const activeBtn = document.getElementById(activeId);
+            if (activeBtn) {
+                activeBtn.className = 'preset-btn px-2.5 py-1.5 text-xs font-medium rounded-md border border-sky-300 bg-sky-50 text-sky-800 shadow-xs transition';
+            }
+        }
+
+        function updateAxisLabels() {
+            const dimX = DIMENSIONS[currentXAxis];
+            const dimY = DIMENSIONS[currentYAxis];
+
+            document.getElementById('x-neg-label').textContent = dimX.negLabel;
+            document.getElementById('x-pos-label').textContent = dimX.posLabel;
+            document.getElementById('y-neg-label').textContent = dimY.negLabel;
+            document.getElementById('y-pos-label').textContent = dimY.posLabel;
+
+            document.getElementById('q1-label').textContent = `${dimX.posShort} + ${dimY.posShort}`;
+            document.getElementById('q2-label').textContent = `${dimX.negShort} + ${dimY.posShort}`;
+            document.getElementById('q3-label').textContent = `${dimX.negShort} + ${dimY.negShort}`;
+            document.getElementById('q4-label').textContent = `${dimX.posShort} + ${dimY.negShort}`;
+        }
+
+        function updateSliceInsight() {
+            const key1 = `${currentXAxis}-${currentYAxis}`;
+            const key2 = `${currentYAxis}-${currentXAxis}`;
+            const box = document.getElementById('slice-insight-box');
+
+            if (SLICE_INSIGHTS[key1]) {
+                box.innerHTML = `<span class="text-sky-700 font-semibold">截面观察：</span>${SLICE_INSIGHTS[key1]}`;
+            } else if (SLICE_INSIGHTS[key2]) {
+                box.innerHTML = `<span class="text-sky-700 font-semibold">截面观察：</span>${SLICE_INSIGHTS[key2]}`;
+            } else {
+                const dimX = DIMENSIONS[currentXAxis];
+                const dimY = DIMENSIONS[currentYAxis];
+                box.innerHTML = `<span class="text-sky-700 font-semibold">自定义投影：</span>当前正在观察 <b>${dimX.shortName}</b> 与 <b>${dimY.shortName}</b> 的正交切面。观察不同思想家如何随坐标轴切换而重新聚散。`;
+            }
+        }
+
+        // ==========================================
+        // 6. 右侧人物四维全息档案与雷达图渲染
+        // ==========================================
+        function selectThinker(id) {
+            selectedThinkerId = id;
+            const thinker = THINKERS.find(t => t.id === id);
+            if (!thinker) return;
+
+            document.querySelectorAll('.thinker-node').forEach(el => el.classList.remove('selected'));
+            const activeNode = document.getElementById(`node-${id}`);
+            if (activeNode) {
+                activeNode.classList.add('selected');
+                activeNode.parentNode.appendChild(activeNode); // 选中节点置顶
+            }
+
+            document.getElementById('profile-name').textContent = thinker.name;
+            document.getElementById('profile-en').textContent = thinker.enName;
+            const avatar = document.getElementById('profile-avatar');
+            avatar.textContent = thinker.initials;
+            avatar.style.borderColor = thinker.color;
+            avatar.style.color = thinker.color;
+            avatar.style.backgroundColor = `${thinker.color}14`;
+
+            const tagMap = {
+                focus: '核心矛盾样本 · 科技国家主义',
+                right: '硅谷新右翼 / 鹰派阵营',
+                source: '经典思想源头 / 坐标锚点',
+                left: '自由主义 / 进步派阵营',
+                youth: '中国青年热议 · 当代思想坐标'
+            };
+            const tagEl = document.getElementById('profile-tag');
+            tagEl.textContent = tagMap[thinker.category] || '思想家档案';
+            tagEl.style.color = thinker.color;
+            tagEl.style.borderColor = `${thinker.color}40`;
+            tagEl.style.backgroundColor = `${thinker.color}12`;
+
+            document.getElementById('profile-bio').textContent = thinker.bio;
+
+            // 更新四维进度条 (Light)
+            const barsContainer = document.getElementById('dimension-bars');
+            let barsHtml = '';
+            ['d1', 'd2', 'd3', 'd4'].forEach(dimKey => {
+                const dim = DIMENSIONS[dimKey];
+                const val = thinker.coords[dimKey];
+                const percent = Math.abs(val) / 2;
+                const isPos = val >= 0;
+                const barLeft = isPos ? '50%' : `${50 - percent}%`;
+                const barColor = isPos ? 'bg-emerald-500' : 'bg-sky-500';
+
+                barsHtml += `
+                    <div class="bg-slate-50 p-2 rounded-lg border border-slate-200/80">
+                        <div class="flex justify-between items-center text-[11px] mb-1">
+                            <span class="text-slate-700 font-medium">${dim.shortName}</span>
+                            <span class="font-mono-code font-bold ${isPos ? 'text-emerald-700' : 'text-sky-700'}">
+                                ${val > 0 ? '+' + val : val}
+                            </span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-200 rounded-full relative overflow-hidden">
+                            <div class="absolute top-0 bottom-0 left-1/2 w-[1px] bg-slate-400 z-10"></div>
+                            <div class="absolute top-0 bottom-0 ${barColor} rounded-full transition-all duration-500" style="left: ${barLeft}; width: ${percent}%;"></div>
+                        </div>
+                        <div class="flex justify-between text-[9.5px] text-slate-400 mt-1">
+                            <span>${dim.negShort}</span>
+                            <span>${dim.posShort}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            barsContainer.innerHTML = barsHtml;
+
+            updateRadarChart(thinker);
+        }
+
+        function updateRadarChart(thinker) {
+            const karp = THINKERS.find(t => t.id === 'karp');
+            const mapR = (val) => 10 + ((val + 100) / 200) * 65;
+
+            const getPoints = (coords) => {
+                const rTop = mapR(coords.d1);
+                const rRight = mapR(coords.d2);
+                const rBottom = mapR(coords.d3);
+                const rLeft = mapR(coords.d4);
+                return `120,${100 - rTop} ${120 + rRight},100 120,${100 + rBottom} ${120 - rLeft},100`;
+            };
+
+            document.getElementById('karp-ref-polygon').setAttribute('points', getPoints(karp.coords));
+            const activePoly = document.getElementById('active-radar-polygon');
+            activePoly.setAttribute('points', getPoints(thinker.coords));
+            activePoly.setAttribute('stroke', thinker.color);
+            activePoly.setAttribute('fill', `${thinker.color}28`);
+        }
+
+        // ==========================================
+        // 7. 思想继承路径交互与提示框
+        // ==========================================
+        function renderLineageList() {
+            const container = document.getElementById('lineage-list');
+            const visibleLineages = LINEAGES.filter(lin => {
+                const fromT = THINKERS.find(t => t.id === lin.from);
+                const toT = THINKERS.find(t => t.id === lin.to);
+                return isThinkerVisible(fromT) && isThinkerVisible(toT);
+            });
+            container.innerHTML = visibleLineages.map(lin => {
+                const badgeColor = lin.type === 'direct' ? 'text-amber-800 border-amber-200 bg-amber-50'
+                                 : lin.type === 'hidden' ? 'text-rose-800 border-rose-200 bg-rose-50'
+                                 : 'text-cyan-800 border-cyan-200 bg-cyan-50';
+                return `
+                    <div id="list-item-${lin.id}"
+                         onmouseenter="highlightLineage('${lin.id}')"
+                         onmouseleave="resetLineageHighlight()"
+                         onclick="highlightLineage('${lin.id}', true)"
+                         class="p-2 rounded-lg border border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-slate-300 hover:shadow-xs cursor-pointer transition">
+                        <div class="text-[11px] font-semibold ${badgeColor} inline-block px-1.5 py-0.5 rounded border mb-1">
+                            ${lin.label}
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-snug">${lin.desc}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function highlightLineage(id, selectNodes = false) {
+            if (!showArrows) return;
+            LINEAGES.forEach(lin => {
+                const pathEl = document.getElementById(`arrow-${lin.id}`);
+                if (!pathEl) return;
+                if (lin.id === id) {
+                    pathEl.setAttribute('opacity', '1');
+                    pathEl.setAttribute('stroke-width', '3.5');
+                    if (selectNodes) {
+                        selectThinker(lin.to);
+                    }
+                } else {
+                    pathEl.setAttribute('opacity', '0.12');
+                    pathEl.setAttribute('stroke-width', '1.4');
+                }
+            });
+        }
+
+        function resetLineageHighlight() {
+            if (!showArrows) return;
+            LINEAGES.forEach(lin => {
+                const pathEl = document.getElementById(`arrow-${lin.id}`);
+                if (!pathEl) return;
+                pathEl.setAttribute('opacity', '0.62');
+                pathEl.setAttribute('stroke-width', lin.type === 'direct' ? '2' : '1.7');
+            });
+        }
+
+        function toggleArrowsVisibility() {
+            showArrows = document.getElementById('toggle-arrows').checked;
+            const arrowsLayer = document.getElementById('arrows-layer');
+            arrowsLayer.style.display = showArrows ? 'block' : 'none';
+        }
+
+        function showTooltip(e, lin) {
+            const tooltip = document.getElementById('hover-tooltip');
+            document.getElementById('tooltip-title').textContent = lin.label;
+            document.getElementById('tooltip-desc').textContent = lin.desc;
+            tooltip.classList.remove('hidden');
+            moveTooltip(e);
+            highlightLineage(lin.id);
+        }
+
+        function moveTooltip(e) {
+            const wrapper = document.getElementById('canvas-wrapper');
+            const tooltip = document.getElementById('hover-tooltip');
+            const rect = wrapper.getBoundingClientRect();
+            let left = e.clientX - rect.left + 14;
+            let top = e.clientY - rect.top + 14;
+
+            if (left + 260 > rect.width) left = e.clientX - rect.left - 270;
+            if (top + 120 > rect.height) top = e.clientY - rect.top - 120;
+
+            tooltip.style.left = `${Math.max(8, left)}px`;
+            tooltip.style.top = `${Math.max(8, top)}px`;
+        }
+
+        function hideTooltip() {
+            document.getElementById('hover-tooltip').classList.add('hidden');
+            resetLineageHighlight();
+        }
+
+        // 启动应用
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
