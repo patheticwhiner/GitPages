@@ -1082,9 +1082,6 @@ html, body {
   font-family: var(--ff-sans, 'Google Sans Flex', 'Google Sans Text', 'Google Sans', sans-serif);
   background: var(--body-bg, transparent) !important;
   color: var(--on-surface) !important;
-  /* Auto-resizing iframe: content grows the frame, never scrolls the document.
-   * Model widgets already emit this; declared here as the SSoT default. */
-  overflow-y: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-optical-sizing: auto;
@@ -1982,34 +1979,34 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       overflow: visible;
     }
 
-    .diagram-viewport {
-      position: relative;
-      width: 100%;
-      height: 460px;
-      background-color: var(--surface-bright);
-      border-radius: 40px;
-      overflow: hidden;
-      user-select: none;
-      touch-action: none;
+    .diagram-section {
+      margin: 0;
     }
 
-    .diagram-inner {
-      position: relative;
+    .diagram-viewport {
       width: 100%;
-      height: 100%;
-      min-height: 0;
-      overflow: hidden;
+      height: 448px;
+      background-color: var(--surface-bright);
+      border-radius: 40px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      user-select: none;
       cursor: grab;
     }
 
-    .diagram-inner.is-dragging {
+    .diagram-viewport:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+
+    .diagram-viewport.is-dragging,
+    .diagram-viewport.is-dragging #philo-svg .node-group {
       cursor: grabbing;
     }
 
     #philo-svg {
-      width: 100%;
-      height: 100%;
       display: block;
+      margin-inline: auto;
     }
 
     #philo-svg text {
@@ -2019,7 +2016,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     }
 
     #philo-svg .era-title {
-      font-size: 13px;
+      font-size: 14px;
       fill: var(--on-surface);
       text-anchor: middle;
     }
@@ -2032,7 +2029,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     }
 
     #philo-svg .track-label {
-      font-size: 12px;
+      font-size: 13px;
       fill: var(--on-surface-variant);
     }
 
@@ -2065,7 +2062,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     }
 
     #philo-svg .node-name {
-      font-size: 13px;
+      font-size: 14px;
       fill: var(--on-surface);
       text-anchor: middle;
     }
@@ -2094,39 +2091,11 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       opacity: 1;
     }
 
-    .zoom-toolbar {
-      position: absolute;
-      inset-block-end: 14px;
-      inset-inline-end: 16px;
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      background-color: var(--surface-translucent);
-      padding: 6px 8px;
-      border-radius: 999px;
-      backdrop-filter: blur(8px);
-    }
-
-    .zoom-readout {
-      font-family: var(--ff-mono);
-      font-size: 12px;
+    .diagram-hint {
+      margin: 6px 4px 0;
+      font-size: 13px;
+      line-height: 18px;
       color: var(--on-surface-variant);
-      padding: 0 6px;
-      min-width: 42px;
-      text-align: center;
-    }
-
-    .hint-pill {
-      position: absolute;
-      inset-block-end: 14px;
-      inset-inline-start: 16px;
-      background-color: var(--surface-translucent);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      color: var(--on-surface-variant);
-      pointer-events: none;
-      backdrop-filter: blur(8px);
     }
 
     .detail-deck {
@@ -2195,9 +2164,6 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     @media (max-width: 520px) {
       .detail-grid {
         grid-template-columns: minmax(0, 1fr);
-      }
-      .hint-pill {
-        display: none;
       }
     }
 
@@ -2345,9 +2311,9 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       </div>
     </div>
 
-    <div class="diagram-viewport" id="diagram-zone">
-      <div class="diagram-inner" id="diagram-pan-area">
-        <svg id="philo-svg" viewBox="0 0 1320 560" role="img" aria-label="西方哲学史演进图谱交互视图">
+    <figure class="diagram-section">
+      <div class="diagram-viewport" id="diagram-zone" tabindex="0" role="region" aria-label="哲学史图谱" aria-describedby="diagram-hint">
+        <svg id="philo-svg" width="1320" height="432" viewBox="0 0 1320 432" role="img" aria-label="西方哲学史演进图谱交互视图">
           <defs>
             <marker id="caret-default" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto">
               <path d="M 3 1.5 L 7.5 5 L 3 8.5" fill="none" stroke="var(--on-surface)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -2362,21 +2328,13 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
               <path d="M 3 1.5 L 7.5 5 L 3 8.5" fill="none" stroke="var(--chart-9)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
             </marker>
           </defs>
-          <g id="svg-stage">
-            <g id="layer-grid"></g>
-            <g id="layer-edges"></g>
-            <g id="layer-nodes"></g>
-          </g>
+          <g id="layer-grid"></g>
+          <g id="layer-edges"></g>
+          <g id="layer-nodes"></g>
         </svg>
       </div>
-      <div class="hint-pill">拖拽画布平移 · 滚轮缩放 · 点击节点查阅命题</div>
-      <div class="zoom-toolbar" role="group" aria-label="视图缩放控制">
-        <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--xsmall" id="zoom-out" aria-label="缩小视图">−</button>
-        <span class="zoom-readout" id="zoom-readout">100%</span>
-        <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--xsmall" id="zoom-in" aria-label="放大视图">+</button>
-        <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--xsmall" id="zoom-reset">重置</button>
-      </div>
-    </div>
+      <figcaption class="diagram-hint" id="diagram-hint">左右拖动查看时间轴，点击节点查阅命题。</figcaption>
+    </figure>
 
     <div class="detail-deck" id="detail-panel" aria-live="polite">
       <div class="detail-header">
@@ -2423,9 +2381,9 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     ];
 
     const TRACKS = [
-      { id: 'subject', name: '形而上学与认知主体线', focus: '存在论、意识主体与现象学', colorVar: '--chart-1', y: 66, h: 152 },
-      { id: 'logic', name: '逻辑语言与科学哲学线', focus: '形式逻辑、经验分析与科学范式', colorVar: '--chart-3', y: 230, h: 152 },
-      { id: 'critique', name: '存在历史与社会批判线', focus: '历史辩证、生存个体与权力解构', colorVar: '--chart-9', y: 394, h: 152 }
+      { id: 'subject', name: '形而上学与认知主体线', focus: '存在论、意识主体与现象学', colorVar: '--chart-1', y: 60, h: 116 },
+      { id: 'logic', name: '逻辑语言与科学哲学线', focus: '形式逻辑、经验分析与科学范式', colorVar: '--chart-3', y: 182, h: 116 },
+      { id: 'critique', name: '存在历史与社会批判线', focus: '历史辩证、生存个体与权力解构', colorVar: '--chart-9', y: 304, h: 116 }
     ];
 
     const REL_META = {
@@ -2438,161 +2396,161 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     const NODES = [
       {
         id: 'parmenides', name: '巴门尼德', years: '前515–前445', eraId: 'ancient', trackId: 'subject',
-        cx: 66, cy: 112,
+        cx: 66, cy: 104,
         coreThesis: '存在者存在，非存在者不存在；思维与存在同一',
         mechanismNote: '确立西方形而上学“真理之路”，以纯粹逻辑推演剥离感官流变假象',
         keyWork: '《论自然》'
       },
       {
         id: 'plato', name: '柏拉图', years: '前427–前347', eraId: 'ancient', trackId: 'subject',
-        cx: 134, cy: 176,
+        cx: 134, cy: 151,
         coreThesis: '理念论与洞穴寓言，划分可感界与理智界（相的世界）',
         mechanismNote: '综合巴门尼德永恒存在与赫拉克利特流变，构建古典二元形而上学范式',
         keyWork: '《理想国》'
       },
       {
         id: 'aristotle', name: '亚里士多德', years: '前384–前322', eraId: 'ancient', trackId: 'logic',
-        cx: 114, cy: 276,
+        cx: 114, cy: 228,
         coreThesis: '四因说、个体实体论与三段论形式逻辑',
         mechanismNote: '将柏拉图超越性的“理念”拉回现实事物内部，奠基西方科学分类与演绎逻辑',
         keyWork: '《形而上学》《工具论》'
       },
       {
         id: 'aquinas', name: '托马斯·阿奎那', years: '1225–1274', eraId: 'ancient', trackId: 'subject',
-        cx: 202, cy: 112,
+        cx: 202, cy: 104,
         coreThesis: '经院哲学集大成，以亚里士多德逻辑论证神学与自然法',
         mechanismNote: '协调理性与信仰，以目的论宇宙秩序构建中世纪神学形而上学体系',
         keyWork: '《神学大全》'
       },
       {
         id: 'ockham', name: '奥卡姆的威廉', years: '1287–1347', eraId: 'ancient', trackId: 'logic',
-        cx: 202, cy: 340,
+        cx: 202, cy: 272,
         coreThesis: '唯名论与奥卡姆剃刀，削去共相实体，开启经验与语言分析先声',
         mechanismNote: '否定共相的独立实在性，从内部瓦解经院实在论并预示近代经验转向',
         keyWork: '《逻辑大全》'
       },
       {
         id: 'descartes', name: '笛卡尔', years: '1596–1650', eraId: 'early_modern', trackId: 'subject',
-        cx: 324, cy: 112,
+        cx: 324, cy: 104,
         coreThesis: '普遍怀疑与“我思故我在”，确立近代主体性与心物二元论',
         mechanismNote: '发起近代哲学“认识论转向”，将确定性的阿基米德点锚定于理性自我意识',
         keyWork: '《第一哲学沉思集》'
       },
       {
         id: 'spinoza', name: '斯宾诺莎', years: '1632–1677', eraId: 'early_modern', trackId: 'subject',
-        cx: 416, cy: 176,
+        cx: 416, cy: 151,
         coreThesis: '神即自然，将笛卡尔唯理论推向彻底的实体一元论几何体系',
         mechanismNote: '消除心物二元裂痕，以几何学公理演绎思想与广延同一的必然宇宙',
         keyWork: '《伦理学》'
       },
       {
         id: 'locke', name: '约翰·洛克', years: '1632–1704', eraId: 'early_modern', trackId: 'logic',
-        cx: 324, cy: 340,
+        cx: 324, cy: 272,
         coreThesis: '白板说与第一/第二性质区分，奠定英国经验论与自由主义',
         mechanismNote: '拒斥天赋观念，主张一切知识源于感官经验与反省，开启经验认识论传统',
         keyWork: '《人类理解论》'
       },
       {
         id: 'leibniz', name: '莱布尼茨', years: '1646–1716', eraId: 'early_modern', trackId: 'logic',
-        cx: 416, cy: 276,
+        cx: 416, cy: 228,
         coreThesis: '单子论、充足理由律与“普遍语言”符号演算构想',
         mechanismNote: '区分推理真理与事实真理，构想通用理性演算以实现哲学命题的逻辑计算',
         keyWork: '《单子论》'
       },
       {
         id: 'hume', name: '大卫·休谟', years: '1711–1776', eraId: 'early_modern', trackId: 'subject',
-        cx: 492, cy: 112,
+        cx: 492, cy: 104,
         coreThesis: '彻底经验论怀疑，解构因果必然性与实体自我，提出“是与应该”鸿沟',
         mechanismNote: '将经验论推向逻辑终点，揭露归纳推理的心理习惯本质，唤醒康德批判哲学',
         keyWork: '《人性论》'
       },
       {
         id: 'rousseau', name: '卢梭', years: '1712–1778', eraId: 'early_modern', trackId: 'critique',
-        cx: 472, cy: 470,
+        cx: 472, cy: 372,
         coreThesis: '公意与自律自由（服从自己为自己立的法），深刻启发康德伦理学',
         mechanismNote: '将自由定义为道德自我立法而非自然放任，奠定现代主体自律与社会批判基石',
         keyWork: '《社会契约论》'
       },
       {
         id: 'kant', name: '康德', years: '1724–1804', eraId: 'german_classical', trackId: 'subject',
-        cx: 644, cy: 142,
+        cx: 644, cy: 128,
         coreThesis: '哥白尼革命（人为自然立法）与物自体边界，合流唯理论与经验论',
         mechanismNote: '先天综合判断枢纽：确立先验主体认知框架，同时严格限定纯粹理性越界',
         keyWork: '《纯粹理性批判》'
       },
       {
         id: 'hegel', name: '黑格尔', years: '1770–1831', eraId: 'german_classical', trackId: 'critique',
-        cx: 644, cy: 470,
+        cx: 644, cy: 372,
         coreThesis: '实体即主体，消解康德物自体，将理性展开为历史辩证法',
         mechanismNote: '通过“正—反—合”否定性辩证运动，将静止的先验范畴转化为绝对精神的历史进程',
         keyWork: '《精神现象学》'
       },
       {
         id: 'kierkegaard', name: '克尔凯郭尔', years: '1813–1855', eraId: 'nineteenth', trackId: 'critique',
-        cx: 812, cy: 428,
+        cx: 812, cy: 350,
         coreThesis: '真理即主体性，反抗黑格尔抽象体系，开启存在主义先河',
         mechanismNote: '以孤独个体的生存焦虑、审美/伦理/宗教三阶段抉择瓦解思辨体系霸权',
         keyWork: '《非此即彼》'
       },
       {
         id: 'marx', name: '马克思', years: '1818–1883', eraId: 'nineteenth', trackId: 'critique',
-        cx: 924, cy: 428,
+        cx: 924, cy: 350,
         coreThesis: '历史唯物主义与实践哲学，批判异化劳动与意识形态',
         mechanismNote: '倒转黑格尔头足倒置的唯心辩证法，将历史动力锚定于现实物质生产与阶级实践',
         keyWork: '《德意志意识形态》《资本论》'
       },
       {
         id: 'nietzsche', name: '尼采', years: '1844–1900', eraId: 'nineteenth', trackId: 'critique',
-        cx: 868, cy: 506,
+        cx: 868, cy: 395,
         coreThesis: '权力意志、道德谱系学与“上帝已死”，重估西方形而上学价值',
         mechanismNote: '以谱系学方法揭露柏拉图—基督教真理观背后的生命衰微与权力机制',
         keyWork: '《道德的谱系》'
       },
       {
         id: 'frege', name: '弗雷格', years: '1848–1925', eraId: 'nineteenth', trackId: 'logic',
-        cx: 868, cy: 306,
+        cx: 868, cy: 250,
         coreThesis: '涵义与指称区分、现代谓词逻辑，发起哲学的“语言学转向”',
         mechanismNote: '剥离康德先验心理主义，以量词逻辑与语义分析重写哲学第一原理',
         keyWork: '《概念文字》'
       },
       {
         id: 'husserl', name: '胡塞尔', years: '1859–1938', eraId: 'twentieth', trackId: 'subject',
-        cx: 1068, cy: 112,
+        cx: 1068, cy: 104,
         coreThesis: '现象学悬置（Epoché）与意向性结构，搁置物自体“回到事情本身”',
         mechanismNote: '继承先验主体追问，以意识的本质直观与意向性构造消解主客二元对立',
         keyWork: '《纯粹现象学通论》'
       },
       {
         id: 'heidegger_merleau', name: '海德格尔 & 梅洛-庞蒂', years: '20世纪中叶', eraId: 'twentieth', trackId: 'subject',
-        cx: 1216, cy: 176,
+        cx: 1216, cy: 151,
         coreThesis: '从纯粹意识转向“此在（Dasein）在世存在”与“具身知觉（身体主体）”',
         mechanismNote: '打破胡塞尔先验自我封闭性，将存在理解奠基于时间性、在世操劳与身体知觉',
         keyWork: '《存在与时间》《知觉现象学》'
       },
       {
         id: 'russell_carnap', name: '罗素 & 卡尔纳普', years: '20世纪前半叶', eraId: 'twentieth', trackId: 'logic',
-        cx: 1056, cy: 272,
+        cx: 1056, cy: 224,
         coreThesis: '逻辑原子主义与逻辑实证主义，用数理逻辑拒斥传统形而上学',
         mechanismNote: '将弗雷格数理逻辑扩展为经验意义标准，主张哲学即科学语言的逻辑句法分析',
         keyWork: '《数学原理》《世界的逻辑构造》'
       },
       {
         id: 'wittgenstein', name: '维特根斯坦', years: '1889–1951', eraId: 'twentieth', trackId: 'logic',
-        cx: 1152, cy: 344,
+        cx: 1152, cy: 274,
         coreThesis: '前期逻辑图像论（划定可说界限）与后期“语言游戏/家族相似”',
         mechanismNote: '前期完成逻辑原子主义巅峰，后期彻底自我批判转向日常语言生活形式与语用学',
         keyWork: '《逻辑哲学论》《哲学研究》'
       },
       {
         id: 'kuhn_popper', name: '波普尔 & 库恩', years: '20世纪中叶', eraId: 'twentieth', trackId: 'logic',
-        cx: 1244, cy: 272,
+        cx: 1244, cy: 224,
         coreThesis: '可证伪性标准与“科学范式（Paradigm）不可通约性”，历史化科学理性',
         mechanismNote: '打破逻辑实证主义静态累积科学观，揭示科学革命中的范式转换与共同体实践',
         keyWork: '《科学发现的逻辑》《科学革命的结构》'
       },
       {
         id: 'frankfurt_french', name: '哈贝马斯 & 福柯/德里达', years: '20世纪后半叶', eraId: 'twentieth', trackId: 'critique',
-        cx: 1152, cy: 470,
+        cx: 1152, cy: 372,
         coreThesis: '哈贝马斯“交往理性”重构现代性 vs. 福柯/德里达“知识-权力谱系与解构”',
         mechanismNote: '当代批判双峰：以主体间交往行动拯救启蒙理性，或以谱系与延异解构中心主义',
         keyWork: '《交往行为理论》《词与物》'
@@ -2631,19 +2589,18 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     const nodeMap = new Map(NODES.map(n => [n.id, n]));
     const trackMap = new Map(TRACKS.map(t => [t.id, t]));
     const eraMap = new Map(ERAS.map(e => [e.id, e]));
+    const diagramViewport = document.getElementById('diagram-zone');
 
     const state = {
       selectedTrack: 'all',
       selectedRel: 'all',
       selectedNodeId: 'kant',
-      zoom: 1,
-      panX: -430,
-      panY: -40
+      scrollLeft: 0
     };
 
     function getNodeDims(node) {
       const len = node.name.length;
-      const w = len > 8 ? 132 : (len > 5 ? 108 : 92);
+      const w = len > 8 ? 172 : (len > 5 ? 116 : 92);
       const h = 44;
       return { w, h };
     }
@@ -2715,7 +2672,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
 
         const label = createSvgEl('text', {
           x: 26,
-          y: track.y + 20,
+          y: track.y + 18,
           class: 'track-label',
           fill: `var(${track.colorVar})`
         });
@@ -2730,7 +2687,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
             x1: era.x - 6,
             y1: 16,
             x2: era.x - 6,
-            y2: 546,
+            y2: 420,
             stroke: getCssVar('--on-surface-low'),
             'stroke-width': '1',
             'stroke-dasharray': '4 4'
@@ -2946,23 +2903,14 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       });
     }
 
-    function updateTransform() {
-      const stage = document.getElementById('svg-stage');
-      stage.setAttribute('transform', `translate(${state.panX.toFixed(1)}, ${state.panY.toFixed(1)}) scale(${state.zoom.toFixed(2)})`);
-      const readout = document.getElementById('zoom-readout');
-      if (readout) readout.textContent = `${Math.round(state.zoom * 100)}%`;
+    function setDiagramScroll(left) {
+      diagramViewport.scrollLeft = left;
+      state.scrollLeft = diagramViewport.scrollLeft;
     }
 
     function centerOnNode(nodeId) {
       const node = nodeMap.get(nodeId);
-      if (!node) return;
-      const svg = document.getElementById('philo-svg');
-      const vb = svg.viewBox.baseVal;
-      const targetX = vb.width / 2 - node.cx * state.zoom;
-      const targetY = vb.height / 2 - node.cy * state.zoom;
-      state.panX = Math.max(-1320 * state.zoom + 320, Math.min(180, targetX));
-      state.panY = Math.max(-560 * state.zoom + 240, Math.min(120, targetY));
-      updateTransform();
+      setDiagramScroll(node.cx - diagramViewport.clientWidth / 2);
     }
 
     function renderDetailCard() {
@@ -3024,7 +2972,6 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
 
     function updateViz() {
       applyHoverHighlight(null);
-      updateTransform();
       renderDetailCard();
     }
 
@@ -3050,88 +2997,46 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       });
     }
 
-    // Pan & Zoom interactions
-    function setupPanAndZoom() {
-      const panArea = document.getElementById('diagram-pan-area');
-      const svg = document.getElementById('philo-svg');
-      let isDragging = false;
-      let startX = 0;
-      let startY = 0;
-      let origPanX = 0;
-      let origPanY = 0;
+    function setupHorizontalScroll() {
+      let drag = null;
+      let saveTimer;
 
-      panArea.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('.node-group')) return;
-        isDragging = true;
-        panArea.classList.add('is-dragging');
-        startX = e.clientX;
-        startY = e.clientY;
-        origPanX = state.panX;
-        origPanY = state.panY;
-        panArea.setPointerCapture(e.pointerId);
+      diagramViewport.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch' || !e.isPrimary || e.button !== 0) return;
+        if (diagramViewport.scrollWidth <= diagramViewport.clientWidth) return;
+        drag = { id: e.pointerId, startX: e.clientX, startScroll: diagramViewport.scrollLeft };
       });
 
-      panArea.addEventListener('pointermove', (e) => {
-        if (!isDragging) return;
-        const rect = svg.getBoundingClientRect();
-        const scaleFactor = 1320 / (rect.width || 680);
-        const dx = (e.clientX - startX) * scaleFactor;
-        const dy = (e.clientY - startY) * scaleFactor;
-        state.panX = Math.max(-1320 * state.zoom + 240, Math.min(260, origPanX + dx));
-        state.panY = Math.max(-560 * state.zoom + 180, Math.min(180, origPanY + dy));
-        updateTransform();
+      diagramViewport.addEventListener('pointermove', (e) => {
+        if (drag?.id !== e.pointerId) return;
+        const dx = e.clientX - drag.startX;
+        if (!diagramViewport.hasPointerCapture(e.pointerId)) {
+          if (Math.abs(dx) < 6) return;
+          diagramViewport.setPointerCapture(e.pointerId);
+          diagramViewport.classList.add('is-dragging');
+        }
+        diagramViewport.scrollLeft = drag.startScroll - dx;
       });
 
       const stopDrag = (e) => {
-        if (!isDragging) return;
-        isDragging = false;
-        panArea.classList.remove('is-dragging');
-        if (e.pointerId && panArea.hasPointerCapture(e.pointerId)) {
-          panArea.releasePointerCapture(e.pointerId);
-        }
-        saveUserState();
+        if (drag?.id !== e.pointerId) return;
+        drag = null;
+        diagramViewport.classList.remove('is-dragging');
       };
 
-      panArea.addEventListener('pointerup', stopDrag);
-      panArea.addEventListener('pointercancel', stopDrag);
-
-      panArea.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        const factor = e.deltaY < 0 ? 1.12 : 0.89;
-        const nextZoom = Math.max(0.55, Math.min(1.85, state.zoom * factor));
-        const ratio = nextZoom / state.zoom;
-        state.panX = 660 - (660 - state.panX) * ratio;
-        state.panY = 280 - (280 - state.panY) * ratio;
-        state.zoom = nextZoom;
-        updateTransform();
-        saveUserState();
-      }, { passive: false });
-
-      document.getElementById('zoom-in').addEventListener('click', () => {
-        const nextZoom = Math.min(1.85, state.zoom * 1.2);
-        const ratio = nextZoom / state.zoom;
-        state.panX = 660 - (660 - state.panX) * ratio;
-        state.panY = 280 - (280 - state.panY) * ratio;
-        state.zoom = nextZoom;
-        updateTransform();
-        saveUserState();
+      diagramViewport.addEventListener('pointerup', stopDrag);
+      diagramViewport.addEventListener('pointercancel', stopDrag);
+      diagramViewport.addEventListener('lostpointercapture', stopDrag);
+      diagramViewport.addEventListener('pointerleave', (e) => {
+        if (!diagramViewport.hasPointerCapture(e.pointerId)) stopDrag(e);
       });
 
-      document.getElementById('zoom-out').addEventListener('click', () => {
-        const nextZoom = Math.max(0.55, state.zoom / 1.2);
-        const ratio = nextZoom / state.zoom;
-        state.panX = 660 - (660 - state.panX) * ratio;
-        state.panY = 280 - (280 - state.panY) * ratio;
-        state.zoom = nextZoom;
-        updateTransform();
-        saveUserState();
-      });
-
-      document.getElementById('zoom-reset').addEventListener('click', () => {
-        state.zoom = 1;
-        centerOnNode(state.selectedNodeId);
-        saveUserState();
-      });
+      diagramViewport.addEventListener('scroll', () => {
+        if (state.scrollLeft === diagramViewport.scrollLeft) return;
+        state.scrollLeft = diagramViewport.scrollLeft;
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveUserState, 150);
+      }, { passive: true });
     }
 
     // Stateful persistence via window.pageVault
@@ -3149,11 +3054,8 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
       if (typeof raw.selectedNodeId === 'string' && nodeMap.has(raw.selectedNodeId)) {
         state.selectedNodeId = raw.selectedNodeId;
       }
-      if (Number.isFinite(Number(raw.zoom)) && Number(raw.zoom) >= 0.5 && Number(raw.zoom) <= 2.0) {
-        state.zoom = Number(raw.zoom);
-      }
-      if (Number.isFinite(Number(raw.panX))) state.panX = Number(raw.panX);
-      if (Number.isFinite(Number(raw.panY))) state.panY = Number(raw.panY);
+      if (Number.isFinite(raw.scrollLeft)) setDiagramScroll(raw.scrollLeft);
+      else centerOnNode(state.selectedNodeId);
       syncControlsFromState();
       updateViz();
       return true;
@@ -3165,9 +3067,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
           selectedTrack: state.selectedTrack,
           selectedRel: state.selectedRel,
           selectedNodeId: state.selectedNodeId,
-          zoom: state.zoom,
-          panX: state.panX,
-          panY: state.panY
+          scrollLeft: state.scrollLeft
         }).catch(() => {});
       }
     }
@@ -3176,7 +3076,7 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
     buildDiagramStatic();
     setupRadioGroup('track-filters', 'data-track', 'selectedTrack');
     setupRadioGroup('rel-filters', 'data-rel', 'selectedRel');
-    setupPanAndZoom();
+    setupHorizontalScroll();
 
     (async function hydrateState() {
       if (!window.pageVault) {
