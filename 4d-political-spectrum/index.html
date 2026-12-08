@@ -834,9 +834,9 @@
                     g.setAttribute('id', `node-${t.id}`);
                     g.setAttribute('class', 'thinker-node');
                     g.setAttribute('transform', `translate(${pos.x}, ${pos.y})`);
-                    g.onclick = () => selectThinker(t.id);
-                    g.addEventListener('mouseenter', () => {
-                        nodesLayer.appendChild(g); // 悬停置顶，避免密集区遮挡
+                    g.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        selectThinker(t.id);
                     });
 
                     // 节点外光环 (Light: 白底+彩色边框)
@@ -1076,7 +1076,9 @@
             const activeNode = document.getElementById(`node-${id}`);
             if (activeNode) {
                 activeNode.classList.add('selected');
-                activeNode.parentNode.appendChild(activeNode); // 选中节点置顶
+                if (activeNode.parentNode && activeNode !== activeNode.parentNode.lastElementChild) {
+                    activeNode.parentNode.appendChild(activeNode);
+                }
             }
 
             document.getElementById('profile-name').textContent = thinker.name;
