@@ -890,6 +890,30 @@
                 type: 'hidden',
                 label: '马克思 → CPC (马克思主义中国化与市场经济调适)',
                 desc: '【理论本土化与实践调适】从经典马克思主义出发，结合中国历史与现代化国情，在坚持强国家动员与公有制主体地位的同时引入市场经济机制，并与中华传统文化进行“第二个结合”。'
+            },
+            {
+                id: 'trump-vance',
+                from: 'trump',
+                to: 'vance',
+                type: 'direct',
+                label: '特朗普 ↔ 万斯 (MAGA 政治联盟与经济民粹)',
+                desc: '【直接政治搭档】万斯从早年批评特朗普转向全面拥抱 MAGA 议程，将硅谷科技右翼资源与铁锈带产业保护、反移民民粹主义结合为统一执政路线。'
+            },
+            {
+                id: 'lepen-meloni',
+                from: 'lepen',
+                to: 'meloni',
+                type: 'mirror',
+                label: '勒庞 ↔ 梅洛尼 (欧陆右翼的福利保护 vs 执政主流化)',
+                desc: '【欧陆右翼分岔】两者同属文化保守与反非法移民阵营，但勒庞坚持强福利保护与疑欧，梅洛尼执政后在财政上偏向审慎市场并在外交上务实亲北约与欧盟。'
+            },
+            {
+                id: 'han-xiangbiao',
+                from: 'han',
+                to: 'xiangbiao',
+                type: 'mirror',
+                label: '韩炳哲 ↔ 项飙 (倦怠社会与“消失的附近”)',
+                desc: '【青年共鸣镜像】韩炳哲从哲学批判新自由主义下的“自我剥削”，项飙从人类学指出系统与效率对“附近”生活世界的吞噬，共同构成中国青年理解“内卷/悬浮”的双重坐标系。'
             }
         ];
 
@@ -1273,6 +1297,8 @@
             barsContainer.innerHTML = barsHtml;
 
             updateRadarChart(thinker);
+            renderLineageList();
+            resetLineageHighlight();
         }
 
         function updateRadarChart(thinker) {
@@ -1299,28 +1325,56 @@
         // ==========================================
         function renderLineageList() {
             const container = document.getElementById('lineage-list');
+            const activeThinker = THINKERS.find(t => t.id === selectedThinkerId);
             const visibleLineages = LINEAGES.filter(lin => {
                 const fromT = THINKERS.find(t => t.id === lin.from);
                 const toT = THINKERS.find(t => t.id === lin.to);
                 return isThinkerVisible(fromT) && isThinkerVisible(toT);
             });
-            container.innerHTML = visibleLineages.map(lin => {
+
+            const related = visibleLineages.filter(lin => lin.from === selectedThinkerId || lin.to === selectedThinkerId);
+            const others = visibleLineages.filter(lin => lin.from !== selectedThinkerId && lin.to !== selectedThinkerId);
+
+            const renderItem = (lin, isRelated) => {
                 const badgeColor = lin.type === 'direct' ? 'text-amber-800 border-amber-200 bg-amber-50'
                                  : lin.type === 'hidden' ? 'text-rose-800 border-rose-200 bg-rose-50'
                                  : 'text-cyan-800 border-cyan-200 bg-cyan-50';
+                const cardClass = isRelated
+                    ? 'p-2 rounded-lg border border-sky-300 bg-sky-50/70 hover:bg-sky-50 hover:border-sky-400 shadow-xs cursor-pointer transition'
+                    : 'p-2 rounded-lg border border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-slate-300 hover:shadow-xs cursor-pointer transition opacity-80 hover:opacity-100';
                 return `
                     <div id="list-item-${lin.id}"
                          onmouseenter="highlightLineage('${lin.id}')"
                          onmouseleave="resetLineageHighlight()"
                          onclick="highlightLineage('${lin.id}', true)"
-                         class="p-2 rounded-lg border border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-slate-300 hover:shadow-xs cursor-pointer transition">
-                        <div class="text-[11px] font-semibold ${badgeColor} inline-block px-1.5 py-0.5 rounded border mb-1">
-                            ${lin.label}
+                         class="${cardClass}">
+                        <div class="flex items-center justify-between gap-1 mb-1">
+                            <div class="text-[11px] font-semibold ${badgeColor} inline-block px-1.5 py-0.5 rounded border">
+                                ${lin.label}
+                            </div>
                         </div>
                         <p class="text-[11px] text-slate-600 leading-snug">${lin.desc}</p>
                     </div>
                 `;
-            }).join('');
+            };
+
+            let html = '';
+            if (activeThinker && related.length > 0) {
+                html += `<div class="text-[10.5px] font-semibold text-sky-700 px-1 pt-0.5 pb-1">与「${activeThinker.shortName}」直接关联 (${related.length})</div>`;
+                html += related.map(lin => renderItem(lin, true)).join('');
+                if (others.length > 0) {
+                    html += `<div class="text-[10.5px] font-medium text-slate-400 px-1 pt-2 pb-1 border-t border-slate-200/70 mt-2">其他谱系 (${others.length})</div>`;
+                    html += others.map(lin => renderItem(lin, false)).join('');
+                }
+            } else {
+                if (activeThinker) {
+                    html += `<div class="text-[10.5px] text-slate-400 px-1 pb-1">「${activeThinker.shortName}」在当前视图下暂无直接连线</div>`;
+                }
+                html += visibleLineages.map(lin => renderItem(lin, false)).join('');
+            }
+
+            container.innerHTML = html;
+            container.scrollTop = 0;
         }
 
         function highlightLineage(id, selectNodes = false) {
@@ -1332,7 +1386,8 @@
                     pathEl.setAttribute('opacity', '1');
                     pathEl.setAttribute('stroke-width', '3.5');
                     if (selectNodes) {
-                        selectThinker(lin.to);
+                        const targetId = lin.to === selectedThinkerId ? lin.from : lin.to;
+                        selectThinker(targetId);
                     }
                 } else {
                     pathEl.setAttribute('opacity', '0.12');
@@ -1343,11 +1398,23 @@
 
         function resetLineageHighlight() {
             if (!showArrows) return;
+            const hasRelated = LINEAGES.some(lin => {
+                if (lin.from !== selectedThinkerId && lin.to !== selectedThinkerId) return false;
+                const fromT = THINKERS.find(t => t.id === lin.from);
+                const toT = THINKERS.find(t => t.id === lin.to);
+                return isThinkerVisible(fromT) && isThinkerVisible(toT);
+            });
             LINEAGES.forEach(lin => {
                 const pathEl = document.getElementById(`arrow-${lin.id}`);
                 if (!pathEl) return;
-                pathEl.setAttribute('opacity', '0.62');
-                pathEl.setAttribute('stroke-width', lin.type === 'direct' ? '2' : '1.7');
+                const isRelated = lin.from === selectedThinkerId || lin.to === selectedThinkerId;
+                if (hasRelated) {
+                    pathEl.setAttribute('opacity', isRelated ? '0.95' : '0.24');
+                    pathEl.setAttribute('stroke-width', isRelated ? '2.5' : '1.4');
+                } else {
+                    pathEl.setAttribute('opacity', '0.62');
+                    pathEl.setAttribute('stroke-width', lin.type === 'direct' ? '2' : '1.7');
+                }
             });
         }
 
