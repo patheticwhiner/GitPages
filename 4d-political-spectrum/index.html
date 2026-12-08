@@ -135,7 +135,7 @@
                         <option value="d1">维度一：经济与分配 (市场 ↔ 干预)</option>
                         <option value="d2">维度二：文化与认识论 (反Woke ↔ 身份政治)</option>
                         <option value="d3" selected>维度三：国家能力与安全 (放任 ↔ 强国家机器)</option>
-                        <option value="d4">维度四：地缘政治与文明观 (西方中心 ↔ 全球主义)</option>
+                        <option value="d4">维度四：地缘政治与文明观 (主权本位 ↔ 全球主义)</option>
                     </select>
                 </div>
 
@@ -146,7 +146,7 @@
                         <option value="d1">维度一：经济与分配 (市场 ↔ 干预)</option>
                         <option value="d2">维度二：文化与认识论 (反Woke ↔ 身份政治)</option>
                         <option value="d3">维度三：国家能力与安全 (放任 ↔ 强国家机器)</option>
-                        <option value="d4" selected>维度四：地缘政治与文明观 (西方中心 ↔ 全球主义)</option>
+                        <option value="d4" selected>维度四：地缘政治与文明观 (主权本位 ↔ 全球主义)</option>
                     </select>
                 </div>
 
@@ -223,13 +223,13 @@
                     <!-- 人物范围切换 -->
                     <div class="flex flex-wrap items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200/80">
                         <button onclick="setFilterGroup('all')" id="filter-all" class="filter-btn px-2 py-0.5 text-[11px] font-medium rounded-md bg-white text-slate-900 shadow-xs transition">
-                            全部 (24)
+                            全部 (25)
                         </button>
                         <button onclick="setFilterGroup('politician')" id="filter-politician" class="filter-btn px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition">
-                            当代政治人物 (8)
+                            当代政治人物/政体 (9)
                         </button>
                         <button onclick="setFilterGroup('youth')" id="filter-youth" class="filter-btn px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition">
-                            青年热议 (11)
+                            青年热议 (12)
                         </button>
                         <button onclick="setFilterGroup('core')" id="filter-core" class="filter-btn px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition">
                             原版核心 (9)
@@ -294,7 +294,7 @@
 
                             <!-- Y 轴负向 (Bottom) -->
                             <rect x="275" y="604" width="250" height="24" rx="6" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1" />
-                            <text id="y-neg-label" x="400" y="620" text-anchor="middle" fill="#047857" font-size="11.5">-100 文明冲突论 / 西方中心</text>
+                            <text id="y-neg-label" x="400" y="620" text-anchor="middle" fill="#047857" font-size="11.5">-100 主权本位 / 文明自主</text>
 
                             <!-- X 轴负向 (Left) -->
                             <g transform="translate(26, 320) rotate(-90)">
@@ -415,9 +415,9 @@
             d4: {
                 id: 'd4',
                 shortName: '维度四：地缘政治与文明观',
-                negLabel: '-100 文明冲突 / 西方中心',
-                posLabel: '+100 全球主义 / 普遍主义',
-                negShort: '西方中心/鹰派',
+                negLabel: '-100 主权本位 / 文明自主',
+                posLabel: '+100 全球主义 / 超国家多边',
+                negShort: '主权本位/文明自主',
                 posShort: '全球主义/多边'
             }
         };
@@ -726,6 +726,18 @@
                 color: '#a16207', // yellow-700
                 coords: { d1: -96, d2: -85, d3: -72, d4: -55 },
                 bio: '自称“无政府资本主义者”的奥地利学派激进实践者。主张休克式削减政府机构、财政支出与全面市场化（D1: -96, D3: -72），同时在文化上猛烈批判“文化马克思主义/Woke”（D2: -85）。他是区分“自由意志右翼”与欧陆“国家主义新右翼”的关键参照点。'
+            },
+            {
+                id: 'cpc',
+                name: 'CPC（中国特色社会主义）',
+                shortName: 'CPC',
+                enName: 'Communist Party of China · 比较政治参照',
+                initials: 'CP',
+                category: 'politician',
+                groups: ['politician', 'youth'],
+                color: '#991b1b', // red-800
+                coords: { d1: 68, d2: -58, d3: 92, d4: -20 },
+                bio: '比较政治学视角下的非西方发展型政党与体制参照。经济上实行“社会主义市场经济”，兼具国家战略规划/国有命脉与市场竞争机制（D1: +68）；文化上融合马克思主义现代化叙事与中华传统文化，不采纳欧美后现代身份政治（D2: -58）；治理上强调强国家能力与“总体国家安全观”（D3: +92）；地缘上同时呈现“维护多边经贸全球化”与“坚守国家主权与多极文明自主”的双重张力（D4: -20）。'
             }
         ];
 
@@ -870,6 +882,14 @@
                 type: 'hidden',
                 label: '施密特 → 欧尔班 (主权决断与反自由主义议会制)',
                 desc: '【政治法学呼应】学者常以施密特的“主权决断”与反自由主义民主观来解析欧尔班的“非自由民主”体制——强调以民族主权与行政效能优先于自由主义分权程序。'
+            },
+            {
+                id: 'marx-cpc',
+                from: 'marx',
+                to: 'cpc',
+                type: 'hidden',
+                label: '马克思 → CPC (马克思主义中国化与市场经济调适)',
+                desc: '【理论本土化与实践调适】从经典马克思主义出发，结合中国历史与现代化国情，在坚持强国家动员与公有制主体地位的同时引入市场经济机制，并与中华传统文化进行“第二个结合”。'
             }
         ];
 
