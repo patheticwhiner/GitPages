@@ -215,12 +215,18 @@
                         <span class="flex items-center gap-1.5 text-slate-600">
                             <span class="w-2.5 h-2.5 rounded-full bg-violet-600 inline-block"></span>中国青年热点
                         </span>
+                        <span class="flex items-center gap-1.5 text-slate-600">
+                            <span class="w-2.5 h-2.5 rounded-full bg-orange-700 inline-block"></span>当代政治人物
+                        </span>
                     </div>
 
                     <!-- 人物范围切换 -->
-                    <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200/80">
+                    <div class="flex flex-wrap items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200/80">
                         <button onclick="setFilterGroup('all')" id="filter-all" class="filter-btn px-2 py-0.5 text-[11px] font-medium rounded-md bg-white text-slate-900 shadow-xs transition">
-                            全部 (18)
+                            全部 (24)
+                        </button>
+                        <button onclick="setFilterGroup('politician')" id="filter-politician" class="filter-btn px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition">
+                            当代政治人物 (8)
                         </button>
                         <button onclick="setFilterGroup('youth')" id="filter-youth" class="filter-btn px-2 py-0.5 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition">
                             青年热议 (11)
@@ -418,10 +424,10 @@
 
         // 预设切片深度洞察库
         const SLICE_INSIGHTS = {
-            'd1-d2': '【经济 vs 文化切片】在此切面上，卡普（+35, -75）与蒂尔（-70, -85）在经济轴上分处两侧，却共同落入底部“反Woke”区；同时可清晰看到齐泽克、韩炳哲、桑德尔等“批判资本主义但警惕后现代身份政治”的当代思想家与硅谷进步派、福柯的分水岭。',
-            'd3-d4': '【合流核心切片：国家安全 vs 地缘文明观】理解“卡普-蒂尔-万斯合流”的终极密钥：右下象限（强国家机器 + 西方中心）高度聚集着卡普、蒂尔、万斯与施密特；而左上象限（限制公权 + 普遍主义/跨国视角）则聚集着福柯、秦晖、项飙、韩炳哲与罗尔斯，形成极致张力。',
-            'd1-d3': '【霍布斯与利维坦切片：经济 vs 国家能力】右上部代表“强国家干预”，左侧代表“警惕公权与监控”——福柯、韩炳哲、项飙、罗尔斯都处在“关注经济公平但警惕国家/系统规训”的左上区，而哈耶克与秦晖则分别从自由市场与共同底线出发牢牢锚定在左侧限权区。',
-            'd2-d4': '【历史镜像切片：文化 vs 文明观】在左下象限（反激进左翼文化 + 文明冲突鹰派），克里斯托尔与卡普几乎重叠；而顶部（普遍主义/全球视角）上，马克思、齐泽克、皮凯蒂、项飙与哈贝马斯从不同理论路径共同反对狭隘的文明对抗叙事。'
+            'd1-d2': '【经济 vs 文化切片】在此切面上，“新右翼”内部的经济裂痕一目了然：勒庞（+45, -72）、欧尔班（+35, -92）与万斯主张福利保护与国家干预，而魏德尔（-62, -82）、蒂尔、马斯克与米莱（-96, -85）偏向自由市场减税——但他们在底部“反Woke/文化保守”区高度汇合。',
+            'd3-d4': '【合流核心切片：国家安全 vs 地缘文明观】在右下象限（强国家机器 + 主权/西方中心），卡普、施密特、万斯、特朗普、欧尔班与勒庞高度聚集；而米莱（-72, -55）因主张大幅缩减国家机器而落在左下象限，凸显自由意志右翼与国家主义右翼的根本分歧。',
+            'd1-d3': '【霍布斯与利维坦切片：经济 vs 国家能力】此切面把右翼一刀切为两派：右上区是“经济保护 + 强国家主权”的勒庞、欧尔班与万斯；左下区是“自由市场 + 限权小政府”的哈耶克与米莱；魏德尔与蒂尔则处于“市场化经济 + 强化边境/安全国家”的右下区。',
+            'd2-d4': '【历史镜像切片：文化 vs 文明观】在左下象限（文化保守/反Woke + 疑欧/主权民族主义），欧陆新右翼（勒庞、魏德尔、欧尔班）与美国新右翼（特朗普、万斯、卡普）高度重合；梅洛尼执政后在外交上更务实亲北约/欧盟，位置相对居中。'
         };
 
         // ==========================================
@@ -460,7 +466,7 @@
                 enName: 'J.D. Vance · 美国副总统',
                 initials: 'JV',
                 category: 'right',
-                group: 'core',
+                groups: ['core', 'politician'],
                 color: '#f43f5e', // rose-500
                 coords: { d1: 25, d2: -90, d3: 75, d4: -90 },
                 bio: '彼得·蒂尔一手孵化的新右翼政治代表。抛弃里根时代的纯自由市场教条，主张经济民粹干预与产业保护（D1: +25），在文化保守、边境管控与“美国优先”上与卡普形成惊人的跨界共识。'
@@ -532,7 +538,7 @@
                 enName: 'Elon Musk · Tesla / SpaceX',
                 initials: 'EM',
                 category: 'right',
-                group: 'core',
+                groups: ['core', 'politician'],
                 color: '#ea580c', // orange-600
                 coords: { d1: -65, d2: -90, d3: 30, d4: -50 },
                 bio: '“PayPal黑帮”另一核心人物。在反击觉醒文化（D2: -90）上与卡普、蒂尔高度一致，但经济上更偏向放松监管的自由市场（D1: -65），且在地缘政治上比卡普更具交易主义色彩（D4: -50）。'
@@ -646,6 +652,80 @@
                 color: '#16a34a', // green-600
                 coords: { d1: 88, d2: 35, d3: 30, d4: 70 },
                 bio: '以历史大数据提出“资本回报率大于经济增长率（r > g）”公式，成为中国青年讨论阶级固化、贫富分化与分配改革的核心经济学参照。主张全球累进资本税、遗产税与“参与式社会主义”（D1: +88, D4: +70）。'
+            },
+
+            // --- 当代政治人物扩展：欧洲新右翼与全球右翼对照 (6位) ---
+            {
+                id: 'lepen',
+                name: '玛丽娜·勒庞',
+                shortName: '勒庞',
+                enName: 'Marine Le Pen · 法国国民联盟 (RN)',
+                initials: 'LP',
+                category: 'politician',
+                groups: ['politician'],
+                color: '#c2410c', // orange-700
+                coords: { d1: 45, d2: -72, d3: 72, d4: -78 },
+                bio: '法国国民联盟核心人物，欧洲“福利民族主义”右翼代表。与英美自由市场右翼不同，她在经济上主张保护本土社会福利、反对延迟退休与自由贸易冲击（D1: +45）；同时在反移民、维护法兰西文化认同（D2: -72）、强化国家治安主权（D3: +72）及疑欧立场上保持强硬（D4: -78）。'
+            },
+            {
+                id: 'weidel',
+                name: '爱丽丝·魏德尔',
+                shortName: '魏德尔',
+                enName: 'Alice Weidel · 德国选择党 (AfD)',
+                initials: 'AW',
+                category: 'politician',
+                groups: ['politician'],
+                color: '#9a3412', // orange-800
+                coords: { d1: -62, d2: -82, d3: 56, d4: -82 },
+                bio: '德国选择党（AfD）联合主席，经济学博士出身。与勒庞的福利保护路线不同，她在经济上偏向减税、放松管制、反对过度福利与欧元区财政转移（D1: -62）；在文化与外交上坚决反对大规模移民、绿党气候政策与欧盟官僚化（D2: -82, D4: -82），经济与文化组合与蒂尔、马斯克高度接近。'
+            },
+            {
+                id: 'orban',
+                name: '维克托·欧尔班',
+                shortName: '欧尔班',
+                enName: 'Viktor Orbán · 匈牙利总理',
+                initials: 'VO',
+                category: 'politician',
+                groups: ['politician'],
+                color: '#b91c1c', // red-700
+                coords: { d1: 35, d2: -92, d3: 86, d4: -85 },
+                bio: '提出“非自由民主（Illiberal Democracy）”概念的欧洲保守派标志人物。经济上结合国家产业干预、家庭补贴与对跨国企业征特别税（D1: +35）；文化上极力强调传统基督教价值观与反觉醒议程（D2: -92）；政治上推行强行政权与主权民族国家路线，频频与欧盟主流发生冲突（D3: +86, D4: -85）。'
+            },
+            {
+                id: 'meloni',
+                name: '焦尔吉娅·梅洛尼',
+                shortName: '梅洛尼',
+                enName: 'Giorgia Meloni · 意大利总理',
+                initials: 'GM',
+                category: 'politician',
+                groups: ['politician'],
+                color: '#d97706', // amber-600
+                coords: { d1: -10, d2: -76, d3: 60, d4: -48 },
+                bio: '意大利兄弟党领袖，被视为欧洲右翼“执政主流化”样本。文化上坚持传统家庭观与严格管控非法移民（D2: -76）；执政后在经济上采取相对务实的市场与财政纪律路线（D1: -10），外交上坚定维护北约跨大西洋关系并与欧盟保持合作，地缘立场比勒庞、魏德尔更为温和（D4: -48）。'
+            },
+            {
+                id: 'trump',
+                name: '唐纳德·特朗普',
+                shortName: '特朗普',
+                enName: 'Donald Trump · 美国总统 / MAGA',
+                initials: 'DT',
+                category: 'politician',
+                groups: ['politician'],
+                color: '#be123c', // rose-700
+                coords: { d1: -15, d2: -88, d3: 68, d4: -92 },
+                bio: 'MAGA 民粹右翼运动核心。经济政策兼具“减税去监管”与“高关税产业保护”双重特征（D1: -15）；文化上强烈反击多元平权与精英建制（D2: -88）；治理上主张强化总统行政权与边境执法（D3: +68）；地缘上以“美国优先”颠覆二战后多边全球主义秩序（D4: -92）。'
+            },
+            {
+                id: 'milei',
+                name: '哈维尔·米莱',
+                shortName: '米莱',
+                enName: 'Javier Milei · 阿根廷总统',
+                initials: 'JM',
+                category: 'politician',
+                groups: ['politician'],
+                color: '#a16207', // yellow-700
+                coords: { d1: -96, d2: -85, d3: -72, d4: -55 },
+                bio: '自称“无政府资本主义者”的奥地利学派激进实践者。主张休克式削减政府机构、财政支出与全面市场化（D1: -96, D3: -72），同时在文化上猛烈批判“文化马克思主义/Woke”（D2: -85）。他是区分“自由意志右翼”与欧陆“国家主义新右翼”的关键参照点。'
             }
         ];
 
@@ -757,6 +837,39 @@
                 type: 'mirror',
                 label: '哈耶克 ↔ 秦晖 (限权底线与共同底线)',
                 desc: '【跨语境共鸣】秦晖高度认可哈耶克对公权力扩张的警惕，但同时结合中国历史语境提出“共同底线”：在权责不对等的环境下，自由派与社民派应先联合守住限权与基本人权底线。'
+            },
+            // --- 欧美当代政治人物连线 ---
+            {
+                id: 'musk-weidel',
+                from: 'musk',
+                to: 'weidel',
+                type: 'mirror',
+                label: '马斯克 ↔ 魏德尔 (市场去监管与反欧盟官僚)',
+                desc: '【跨大西洋共鸣】两人均主张经济放松监管、削减过度福利与官僚成本，同时激烈反对“觉醒文化”与过度气候监管，因此在四维光谱中呈现出极近的坐标距离。'
+            },
+            {
+                id: 'orban-vance',
+                from: 'orban',
+                to: 'vance',
+                type: 'mirror',
+                label: '欧尔班 ↔ 万斯 (国家保守主义与家庭政策)',
+                desc: '【欧美新右翼呼应】匈牙利的强国家主权、反移民与传统家庭补贴政策，成为美国新右翼（包括万斯与保守派智库）反思自由主义、探索“国家保守主义”的重要欧洲参照。'
+            },
+            {
+                id: 'hayek-milei',
+                from: 'hayek',
+                to: 'milei',
+                type: 'direct',
+                label: '哈耶克 → 米莱 (奥地利学派的激进国家实践)',
+                desc: '【直接思想继承】米莱自认奥地利学派信徒，在阿根廷以“电锯”式改革大幅裁撤政府部门、压低公权力干预，是当代政治人物中距离哈耶克与古典自由意志主义最近的一极。'
+            },
+            {
+                id: 'schmitt-orban',
+                from: 'schmitt',
+                to: 'orban',
+                type: 'hidden',
+                label: '施密特 → 欧尔班 (主权决断与反自由主义议会制)',
+                desc: '【政治法学呼应】学者常以施密特的“主权决断”与反自由主义民主观来解析欧尔班的“非自由民主”体制——强调以民族主权与行政效能优先于自由主义分权程序。'
             }
         ];
 
@@ -777,8 +890,10 @@
 
         function isThinkerVisible(t) {
             if (currentFilterGroup === 'all') return true;
+            if (Array.isArray(t.groups)) return t.groups.includes(currentFilterGroup);
             if (currentFilterGroup === 'core') return t.group === 'core' || t.group === 'both';
             if (currentFilterGroup === 'youth') return t.group === 'youth' || t.group === 'both';
+            if (currentFilterGroup === 'politician') return t.category === 'politician';
             return true;
         }
 
@@ -1094,7 +1209,8 @@
                 right: '硅谷新右翼 / 鹰派阵营',
                 source: '经典思想源头 / 坐标锚点',
                 left: '自由主义 / 进步派阵营',
-                youth: '中国青年热议 · 当代思想坐标'
+                youth: '中国青年热议 · 当代思想坐标',
+                politician: '当代政治人物 · 欧美右翼光谱'
             };
             const tagEl = document.getElementById('profile-tag');
             tagEl.textContent = tagMap[thinker.category] || '思想家档案';
